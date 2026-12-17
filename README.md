@@ -2,9 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-App Grid is a launcher for Flipper Zero. Its **Compact** layout fits up to **36 icons** on a 128 × 64 screen.
+**Your apps, beautifully arranged.**
 
-If two icons look alike, hold **Back** to switch from Compact to **List** without losing your place. Check the name and press **OK** to launch the app. When you close it, the same app is still selected.
+App Grid is a launcher with five distinct layouts for the Flipper Zero’s monochrome screen.
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=en#icons"><img src="docs/icons.png" width="128" alt="Icons · Clock selected in the 5 × 2 grid" title="Icons"></a>
@@ -24,9 +24,17 @@ If two icons look alike, hold **Back** to switch from Compact to **List** withou
 
 ## Install
 
-For **Unleashed**, [download the latest `app_grid.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap). Check the [release notes](https://github.com/Kookiejarz/flipper-app-grid/releases/latest) for the supported firmware version. For other firmware, [build with the matching SDK](#build).
+Download the build for your firmware:
 
-1. Use [qFlipper](https://flipperzero.one/update) or [Flipper Lab](https://lab.flipper.net) to copy `app_grid.fap` to `SD/apps/Tools/`.
+| Firmware | Latest build |
+| --- | --- |
+| Official | [`app_grid-official.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid-official.fap) |
+| Momentum | [`app_grid-momentum.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid-momentum.fap) |
+| Unleashed | [`app_grid-unleashed.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid-unleashed.fap) |
+
+GitHub Actions builds each file against that firmware’s latest release and rebuilds every week. The [release page](https://github.com/Kookiejarz/flipper-app-grid/releases/latest) names the firmware version beside each file. For other firmware, [build with the matching SDK](#build).
+
+1. Use [qFlipper](https://flipperzero.one/update) or [Flipper Lab](https://lab.flipper.net) to copy the `.fap` to `SD/apps/Tools/`.
 2. Open **Apps → Tools → App Grid** on your Flipper. The first launch scans your SD card.
 
 ## Controls
@@ -82,7 +90,7 @@ The output is `app/dist/app_grid.fap`. To install and run it over USB, connect y
 <details>
 <summary>SDK versions and desktop preview</summary>
 
-Version 1.5 compiled against the official 1.5.1 SDK (API 88.2) and Unleashed `unlshd-092` (API 88.4). These checks cover compilation only.
+[`.github/workflows/build.yml`](.github/workflows/build.yml) builds every push against the latest Official, Momentum and Unleashed releases. Version 1.5 compiles with Official 1.5.1 (API 88.2), Momentum `mntm-012` (API 87.1) and Unleashed `unlshd-097` (API 88.30). These checks cover compilation only.
 
 If your SDK is in `~/.ufbt`, you can also run `./build_fap.sh` from the repository root.
 

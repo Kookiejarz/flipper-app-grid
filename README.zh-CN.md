@@ -2,9 +2,9 @@
 
 [English](README.md) · **简体中文**
 
-App Grid 是一款 Flipper Zero 应用启动器。在 **Compact** 布局下，128 × 64 像素的屏幕最多能同时显示 **36 个图标**。
+**你的应用，排列得恰到好处。**
 
-两个图标长得太像？在 Compact 里长按 **Back** 切到 **List**，光标还停在刚才那个应用上。看清名字，按 **OK** 打开。退出应用后，光标也会回到原位。
+App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供五种风格各异的布局。
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=zh#icons"><img src="docs/icons.png" width="128" alt="Icons · 5 × 2 大图标网格，当前选中 Clock" title="Icons"></a>
@@ -24,9 +24,17 @@ App Grid 是一款 Flipper Zero 应用启动器。在 **Compact** 布局下，12
 
 ## 安装
 
-使用 **Unleashed** 固件可直接[下载最新版 `app_grid.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap)。请在[发布说明](https://github.com/Kookiejarz/flipper-app-grid/releases/latest)中核对适配的固件版本。其他固件请[用对应的 SDK 编译](#编译)。
+按设备固件下载对应的版本：
 
-1. 用 [qFlipper](https://flipperzero.one/update) 或 [Flipper Lab](https://lab.flipper.net) 将 `app_grid.fap` 复制到 `SD/apps/Tools/`。
+| 固件 | 最新版 |
+| --- | --- |
+| 官方固件 | [`app_grid-official.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid-official.fap) |
+| Momentum | [`app_grid-momentum.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid-momentum.fap) |
+| Unleashed | [`app_grid-unleashed.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid-unleashed.fap) |
+
+每个文件都由 GitHub Actions 针对该固件的最新正式版编译，并每周重新编译一次。[发布页](https://github.com/Kookiejarz/flipper-app-grid/releases/latest)会在每个文件旁注明对应的固件版本。其他固件请[用对应的 SDK 编译](#编译)。
+
+1. 用 [qFlipper](https://flipperzero.one/update) 或 [Flipper Lab](https://lab.flipper.net) 将 `.fap` 文件复制到 `SD/apps/Tools/`。
 2. 在 Flipper 上打开 **Apps → Tools → App Grid**。首次启动时会扫描 SD 卡。
 
 ## 按键
@@ -82,7 +90,7 @@ ufbt
 <details>
 <summary>SDK 版本和桌面预览</summary>
 
-v1.5 已通过官方固件 1.5.1 SDK（API 88.2）和 Unleashed `unlshd-092` SDK（API 88.4）的编译检查。实机兼容性还需在对应固件上验证。
+[`.github/workflows/build.yml`](.github/workflows/build.yml) 会在每次推送时，针对官方、Momentum 和 Unleashed 的最新正式版编译。v1.5 已通过官方 1.5.1（API 88.2）、Momentum `mntm-012`（API 87.1）和 Unleashed `unlshd-097`（API 88.30）的编译检查。实机兼容性还需在对应固件上验证。
 
 如果 SDK 已安装到 `~/.ufbt`，也可以在仓库根目录运行 `./build_fap.sh`。
 
