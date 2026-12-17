@@ -15,7 +15,7 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供五种
 </p>
 
 <p align="center">
-  <a href="https://grid.liuu.org/?lang=zh#compact"><strong>在线体验 Compact</strong></a> ·
+  <a href="https://grid.liuu.org/?lang=zh"><strong>在线体验</strong></a> ·
   <a href="#安装">安装</a> ·
   <a href="#按键">按键</a> ·
   <a href="#编译">编译</a> ·
