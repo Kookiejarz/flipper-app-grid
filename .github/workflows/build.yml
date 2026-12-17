@@ -111,7 +111,7 @@ jobs:
           path: out/*
 
   publish:
-    name: Publish to ${{ needs.target.outputs.tag }}
+    name: Publish
     needs: [target, build]
     if: needs.target.outputs.tag != ''
     runs-on: ubuntu-latest
