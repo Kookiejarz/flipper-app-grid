@@ -97,7 +97,7 @@ ufbt
 <details>
 <summary>SDK 版本和桌面预览</summary>
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) 会在每次推送时，针对官方、Momentum 和 Unleashed 的最新正式版编译。v1.5 已通过官方 1.5.1（API 88.2）、Momentum `mntm-012`（API 87.1）和 Unleashed `unlshd-097`（API 88.30）的编译检查。实机兼容性还需在对应固件上验证。
+[`.github/workflows/build.yml`](.github/workflows/build.yml) 会在每次推送时，针对官方、Momentum 和 Unleashed 的最新正式版编译。v1.6 已通过官方 1.5.1（API 88.2）、Momentum `mntm-012`（API 87.1）和 Unleashed `unlshd-097`（API 88.30）的编译检查。实机兼容性还需在对应固件上验证。
 
 如果 SDK 已安装到 `~/.ufbt`，也可以在仓库根目录运行 `./build_fap.sh`。
 

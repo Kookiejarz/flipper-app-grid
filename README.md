@@ -97,7 +97,7 @@ The output is `app/dist/app_grid.fap`. To install and run it over USB, connect y
 <details>
 <summary>SDK versions and desktop preview</summary>
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) builds every push against the latest Official, Momentum and Unleashed releases. Version 1.5 compiles with Official 1.5.1 (API 88.2), Momentum `mntm-012` (API 87.1) and Unleashed `unlshd-097` (API 88.30). These checks cover compilation only.
+[`.github/workflows/build.yml`](.github/workflows/build.yml) builds every push against the latest Official, Momentum and Unleashed releases. Version 1.6 compiles with Official 1.5.1 (API 88.2), Momentum `mntm-012` (API 87.1) and Unleashed `unlshd-097` (API 88.30). These checks cover compilation only.
 
 If your SDK is in `~/.ufbt`, you can also run `./build_fap.sh` from the repository root.
 
