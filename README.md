@@ -1,20 +1,26 @@
 # <img src="docs/icon.svg" width="28" height="28" alt=""> App Grid
 
-Browse Flipper Zero apps by icon, with your pins and five most recent apps up front. Close an app and the grid reopens where you left off.
+Browse the apps on your Flipper Zero’s SD card in **five layouts**. Your pins and five most recent apps come first. Close an app and the grid reopens where you left off.
 
-<p>
-  <img src="docs/icons.png" width="32%" alt="Icons layout with Clock selected in Pinned">
-  <img src="docs/cover.png" width="32%" alt="Cover layout with Clock centered between four other apps">
-  <img src="docs/shelf.png" width="32%" alt="Shelf layout with Clock selected in the Tools row">
-</p>
+[**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [MIT](LICENSE)
 
-[**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Releases](https://github.com/Kookiejarz/flipper-app-grid/releases) · [MIT](LICENSE)
+## Pick a layout
+
+Hold **Back** to switch layouts without losing your place. App Grid saves your choice.
+
+| Preview | Layout |
+| --- | --- |
+| <img src="docs/icons.png" width="192" alt="Clock selected in the top row of pinned apps"> | **Icons** · 5 × 2<br>Large icons. Each section starts on a new row. |
+| <img src="docs/small.png" width="192" alt="A compact grid of 36 icons"> | **Small** · 9 × 4<br>Scan up to 36 icons at once. Folders share rows. |
+| <img src="docs/list.png" width="192" alt="Four pinned apps listed by name, with Clock highlighted"> | **List** · 4 rows<br>Read app names when the icons look alike. |
+| <img src="docs/cover.png" width="192" alt="A large Clock icon with two smaller icons on each side"> | **Cover** · One app in focus<br>Flip left or right through oversized icons. |
+| <img src="docs/shelf.png" width="192" alt="Tools enlarged between the Sub-GHz and USB rows"> | **Shelf** · One row per section<br>See nearby folders above and below the active row. |
 
 ## Install
 
 Copy `app_grid.fap` to `SD/apps/Tools/` with [qFlipper](https://flipperzero.one/update) or [Flipper Lab](https://lab.flipper.net). Open **Apps → Tools → App Grid**.
 
-The download targets Unleashed `unlshd-092`. If your firmware uses a different API, [build from source](#build-from-source) with its SDK.
+The download targets Unleashed `unlshd-092`. For other firmware, [build with its SDK](#build).
 
 ## Controls
 
@@ -24,33 +30,20 @@ The download targets Unleashed `unlshd-092`. If your firmware uses a different A
 | OK | Launch |
 | Hold OK | Pin or unpin (up to 10) |
 | Back | Exit App Grid |
-| Hold Back | Cycle through five layouts |
+| Hold Back | Switch layouts |
 
-<details>
-<summary>Five layouts and their shortcuts</summary>
-
-| Layout | View | Jump between sections |
-| --- | --- | --- |
-| Icons | 5 × 2 grid | Hold ↑ or ↓ |
-| Small | 9 × 4 grid | Hold ↑ or ↓ |
-| List | Four app names and icons | ← or → |
-| Cover | One large icon with its neighbors | ↑ or ↓ |
-| Shelf | One row per section | ↑ or ↓ |
-
-App Grid remembers your layout. [Preview all five](docs/preview.png).
-
-</details>
+To jump between sections, hold **↑ / ↓** in Icons or Small, tap **← / →** in List, or tap **↑ / ↓** in Cover or Shelf.
 
 <details>
 <summary>App folders and cache</summary>
 
-App Grid looks up to three folders deep under `SD/apps/` and lists up to 500 apps across 32 folders, subject to available memory. A file in `Games/Arcade/` appears under **Games**. Loose files directly in `SD/apps/` are skipped.
+App Grid looks up to three folders deep under `SD/apps/` and lists up to 500 apps across 32 top-level folders, subject to available memory. A file in `Games/Arcade/` appears under **Games**. Loose files directly in `SD/apps/` are skipped.
 
-After the first scan, App Grid shows the cached list while it checks file paths and sizes in the background. If a replacement has the same path and size, its old icon or name can stick around. Close App Grid and remove just `SD/apps_data/app_grid/index.bin` to refresh the list. Your pins, recents and layout live in `state.bin`.
+After the first scan, App Grid shows the cached list while it checks file paths and sizes in the background. If a replacement has the same path and size, its old icon or name can stick around. Close App Grid and remove just `SD/apps_data/app_grid/index.bin` to refresh the list. Your pins, recents and layout are saved in `state.bin`.
 
 </details>
 
-## Build from source
+## Build
 
 Set up [uFBT](https://github.com/flipperdevices/flipperzero-ufbt) for your firmware and start in the repository root.
 
@@ -59,13 +52,15 @@ cd app
 ufbt
 ```
 
-The build creates `app/dist/app_grid.fap`. To install and run it over USB, run `ufbt launch` from `app/`.
+The build creates `app/dist/app_grid.fap`. To install and run it over USB, use `ufbt launch` from `app/`.
 
 <details>
-<summary>Local build and desktop preview</summary>
+<summary>Build targets and desktop preview</summary>
+
+Version 1.4 builds with the official 1.5.1 SDK (API 88.2) and the Unleashed `unlshd-092` SDK (API 88.4). These are build checks. Hardware compatibility can vary.
 
 With an SDK already in `~/.ufbt`, run `./build_fap.sh` from the repository root.
 
-`bash sim/build.sh` tests navigation and renders `build/preview.png` using [the app's UI code](app/grid.c). It needs two external dependencies, the canvas simulator in `../radio_fishing/sim` and the firmware's u8g2 library (set `U8G2` to its directory).
+`bash sim/build.sh` tests navigation and renders [the full preview sheet](docs/preview.png) using [the app's UI code](app/grid.c). It needs the canvas simulator in `../radio_fishing/sim` and the firmware's u8g2 library (set `U8G2` to its directory).
 
 </details>
