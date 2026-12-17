@@ -31,7 +31,7 @@ The tagline uses Cormorant Garamond Italic. All three typefaces and the four-squ
 
 ## Releases
 
-The Build workflow attaches `app_grid-official.fap`, `app_grid-momentum.fap` and `app_grid-unleashed.fap` to each `v*` tag’s release, and every Monday rebuilds them for the latest release of each firmware. Each asset label names the firmware version, for example `Official 1.5.1 · F7 · API 88.2`. `app_grid.fap` is a copy of the Unleashed build, for links from before 1.5. The site and both READMEs use GitHub’s `releases/latest/download/…` redirects, so a new release needs no site rebuild.
+The Build workflow attaches `app_grid-official.fap`, `app_grid-momentum.fap` and `app_grid-unleashed.fap` to each `v*` tag’s release, and every Monday rebuilds them for the latest release of each firmware. Each asset label names the firmware version, for example `Official 1.5.1 · F7 · API 88.2`. Releases before 1.6 also carry `app_grid.fap`, the Unleashed build under its old name. The site and both READMEs use GitHub’s `releases/latest/download/…` redirects, so a new release needs no site rebuild.
 
 Opening the download panel requests the latest release from the public GitHub API and shows the firmware version from each label. If the release lacks a file, its button links to the release page. If the API is unavailable, the download links still work without version labels. The offline HTML skips the lookup.
 

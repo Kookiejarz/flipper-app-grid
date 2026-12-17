@@ -4,8 +4,7 @@ name: Build
 # latest GitHub release supplied with one file per firmware:
 #   app_grid-official.fap, app_grid-momentum.fap, app_grid-unleashed.fap
 # A .fap only runs on the firmware API it was built for, so the weekly run
-# rebuilds against new firmware releases and replaces the files. app_grid.fap
-# is kept as a copy of the Unleashed build, for links made before there were three.
+# rebuilds against new firmware releases and replaces the files.
 
 on:
   push:
@@ -97,11 +96,6 @@ jobs:
           version=$(jq -r '.version // empty' <<<"$STATUS")
           label="${{ matrix.name }} ${version:-latest} · F7 · API ${API}"
           echo "$label" > "out/app_grid-${{ matrix.firmware }}.label"
-          # app_grid.fap stays the Unleashed build, for links made before 1.5
-          if [ "${{ matrix.firmware }}" = unleashed ]; then
-            cp app/dist/app_grid.fap out/app_grid.fap
-            echo "$label" > out/app_grid.label
-          fi
           echo "label=$label" >> "$GITHUB_OUTPUT"
           echo "### ${{ matrix.name }}: built for $label" >> "$GITHUB_STEP_SUMMARY"
 
