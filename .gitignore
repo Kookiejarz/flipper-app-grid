@@ -7,4 +7,4 @@ backup-*/
 website/pages/
 website/App-Grid-Website.html
 website/dist/
-website/__pycache__/
+__pycache__/
