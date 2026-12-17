@@ -1,8 +1,10 @@
 # <img src="docs/icon.svg" width="28" height="28" alt=""> App Grid
 
+**English** · [简体中文](README.zh-CN.md)
+
 Browse the apps on your Flipper Zero’s SD card in **five layouts**. Your pins and five most recent apps come first. Close an app and the grid reopens where you left off.
 
-[**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [MIT](LICENSE)
+[**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [Website source](website) · [MIT](LICENSE)
 
 ## Pick a layout
 
@@ -11,7 +13,7 @@ Hold **Back** to switch layouts without losing your place. App Grid saves your c
 | Preview | Layout |
 | --- | --- |
 | <img src="docs/icons.png" width="192" alt="Clock selected in the top row of pinned apps"> | **Icons** · 5 × 2<br>Large icons. Each section starts on a new row. |
-| <img src="docs/small.png" width="192" alt="A compact grid of 36 icons"> | **Small** · 9 × 4<br>Scan up to 36 icons at once. Folders share rows. |
+| <img src="docs/small.png" width="192" alt="A compact grid of 36 icons"> | **Compact** · 9 × 4<br>Scan up to 36 icons at once. Folders share rows. |
 | <img src="docs/list.png" width="192" alt="Four pinned apps listed by name, with Clock highlighted"> | **List** · 4 rows<br>Read app names when the icons look alike. |
 | <img src="docs/cover.png" width="192" alt="A large Clock icon with two smaller icons on each side"> | **Cover** · One app in focus<br>Flip left or right through oversized icons. |
 | <img src="docs/shelf.png" width="192" alt="Tools enlarged between the Sub-GHz and USB rows"> | **Shelf** · One row per section<br>See nearby folders above and below the active row. |
@@ -32,7 +34,7 @@ The download targets Unleashed `unlshd-092`. For other firmware, [build with its
 | Back | Exit App Grid |
 | Hold Back | Switch layouts |
 
-To jump between sections, hold **↑ / ↓** in Icons or Small, tap **← / →** in List, or tap **↑ / ↓** in Cover or Shelf.
+To jump between sections, hold **↑ / ↓** in Icons or Compact, tap **← / →** in List, or tap **↑ / ↓** in Cover or Shelf.
 
 <details>
 <summary>App folders and cache</summary>

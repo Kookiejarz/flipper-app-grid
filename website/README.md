@@ -1,0 +1,35 @@
+# App Grid for Flipper Zero
+
+An interactive preview of five launcher layouts on a WebGL model. The initial LCD view of each layout is an original Flipper Zero screen capture. The 37 additional manual screens and 15 automatic cursor states use App Grid’s `grid_draw` function and sample apps. Tap the display to enlarge the preview.
+
+## Local preview
+
+Netlify serves `website/public/` directly. The repository’s [netlify.toml](../netlify.toml) sets the publish directory. The demo loads all its assets locally and needs no build step.
+
+Run this command from `website/`, then open [the local preview](http://127.0.0.1:8000/).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+To make an offline HTML file that opens directly in a browser, run `python3 standalone.py`. It inlines the fonts, screenshots, model and notices. Browsers without WebGL 2 or gzip decompression can operate the same display on a pre-rendered case.
+
+## Interaction
+
+- The preview cycles through Icons, Compact, List, Cover and Shelf every 2.8 seconds. Each layout demonstrates three short button presses. Adjust `interval` and `stepTimes` in `public/main.js` to change the timing. Press P to pause or resume.
+- Browsing apps suspends autoplay until a layout is selected. The viewer remembers a separate position in each layout. Re-select the active layout to reset its page. Dialogs and hidden tabs suspend playback. Reduced-motion settings start with autoplay off.
+- Swipe horizontally for layouts or vertically for more apps in Icons, Compact, List and Shelf. The wheel, D-pad and keyboard arrows follow the same directions. Cover has one preview. Click the LCD or center button to zoom. Escape closes a dialog.
+- Language follows the browser by default and can be switched at the top of the page. Try `?lang=zh#compact` or `?lang=en#shelf` for a specific initial view.
+- The download panel distinguishes the Unleashed build from instructions for compiling against another firmware SDK. On a real device, hold Back to change layouts.
+
+The first word turns once on load and on returning to Icons. Tap, hover over or focus and activate the word to replay. Selecting title text suspends the flip. The tagline uses Cormorant Garamond Italic. All three typefaces and the four-square site icon are local.
+
+## Assets
+
+[App Grid](../README.md) is available under the [MIT license](../LICENSE).
+
+See [credits.txt](public/assets/credits.txt) for the app, font and model notices. [model-source.zip](public/assets/model-source.zip) contains the original STEP file, Python conversion scripts, the renderer, poster export tool and the full GPLv3 license. Keep the credits, licenses and model source with the site.
+
+## Optional LCD regeneration
+
+The site ships with all pages. To regenerate extra/pages.mjs output, use the App Grid simulator as described in the app repository, with libpng available. Compile extra/render-pages.c in place of sim/main.c, without a second grid.c translation unit since the demo includes it directly. Include the app, sim, u8g2 and canvas simulator headers and link the usual simulator objects plus libpng. In a working folder with an empty pages/ directory and the five captured ss0.png through ss4.png files in public/assets/, run the resulting executable and then run `node extra/pages.mjs`. The script writes `public/assets/pages.js`. The capture files ss0.png through ss4.png remain unchanged.

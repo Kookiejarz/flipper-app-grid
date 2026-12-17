@@ -3,3 +3,6 @@ build/
 app/dist/
 app/.vscode/
 backup-*/
+.netlify/
+website/pages/
+website/App-Grid-Website.html

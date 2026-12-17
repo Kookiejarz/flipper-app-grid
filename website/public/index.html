@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f8f5">
+  <title>App Grid — Flip through your apps on Flipper Zero</title>
+  <meta name="description" content="Try five App Grid layouts on an interactive Flipper Zero. Browse SD card apps, pin your favorites, and return to the app you just used.">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIj48dGl0bGU+QXBwIEdyaWQ8L3RpdGxlPjxwYXRoIGZpbGw9IiNmZThhMmMiIGQ9Ik0wIDBoNHY0SDB6TTYgMGg0djRINnpNMCA2aDR2NEgwek02IDZoNHY0SDZ6Ii8+PC9zdmc+" type="image/svg+xml">
+  <link rel="canonical" href="https://grid.liuu.org/">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="device.js"></script>
+  <script defer src="assets/pages.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .7C5.66.7.5 5.86.5 12.22c0 5.1 3.30 9.42 7.87 10.94.58.1.79-.25.79-.56v-2.18c-3.2.70-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.16 1.18A11 11 0 0 1 12 6.23c.98 0 1.96.13 2.88.39 2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.79.56a11.52 11.52 0 0 0 7.86-10.94C23.51 5.86 18.35.7 12 .7Z"/>
+  </symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M9 12h6m-3-3v6"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="1.8" y="5" width="20.4" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="i-icons" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M2 2h6.6v6.6H2zm9.4 0H18v6.6h-6.6zM2 11.4h6.6V18H2zm9.4 0H18V18h-6.6z"/></symbol>
+  <symbol id="i-compact" viewBox="0 0 20 20"><path stroke="none" fill="currentColor" d="M2 2h4v4H2zm6 0h4v4H8zm6 0h4v4h-4zM2 8h4v4H2zm6 0h4v4H8zm6 0h4v4h-4zM2 14h4v4H2zm6 0h4v4H8zm6 0h4v4h-4z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 20 20"><path d="M7 4h11M7 10h11M7 16h11M2 4h1m-1 6h1m-1 6h1" stroke-width="2.1"/></symbol>
+  <symbol id="i-cover" viewBox="0 0 20 20"><rect x="6" y="3" width="8" height="14" rx="1.6" fill="currentColor" stroke="none"/><path d="M2.5 6v8m15-8v8" stroke-width="2.7"/></symbol>
+  <symbol id="i-shelf" viewBox="0 0 20 20"><path d="M4 3h12M4 17h12" stroke-width="2"/><rect x="1" y="6.5" width="18" height="7" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<header class="top">
+  <a class="brand" href="./" id="home" aria-label="App Grid"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIj48dGl0bGU+QXBwIEdyaWQ8L3RpdGxlPjxwYXRoIGZpbGw9IiNmZThhMmMiIGQ9Ik0wIDBoNHY0SDB6TTYgMGg0djRINnpNMCA2aDR2NEgwek02IDZoNHY0SDZ6Ii8+PC9zdmc+" width="34" height="34" alt="">App Grid</a>
+  <nav class="actions" aria-label="App Grid">
+    <button class="text-link lang" id="language" aria-label="切换到中文"><svg><use href="#globe"/></svg><span>中文</span></button>
+    <a class="text-link github" href="https://github.com/Kookiejarz/flipper-app-grid" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+    <button class="primary" data-open="download"><span data-i18n="download">Download</span><svg><use href="#down"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <h1><span class="title-start"><span class="flip-trigger" role="button" tabindex="0" title="Replay animation"><span class="flip-depth"><span class="flip-word"><span class="flip-front" data-i18n="titleA">Flip</span><span class="flip-back" aria-hidden="true" data-word="Flip"></span></span></span></span><span data-i18n="titleRest"> through</span></span> <em data-i18n="titleB">your apps.</em></h1>
+    <p lang="en" class="tagline">Application management at ease</p>
+  </section>
+  <section id="stage" class="stage" aria-label="App Grid gallery">
+    <div class="dots"></div>
+    <button class="round prev" data-step="-1" aria-label="Previous layout"><svg><use href="#arrow"/></svg></button>
+    <div class="machine" id="device">
+      <div class="shade"></div>
+      <img class="poster" src="assets/poster.webp" alt="" draggable="false">
+      <canvas aria-hidden="true"></canvas>
+      <div class="face">
+        <button class="lcd" data-open="screen" aria-label="Enlarge screen">
+          <span class="track"><img src="assets/ss0.png" width="512" height="256" draggable="false" alt="Icons"></span>
+        </button>
+        <button class="part up" data-part="u" data-row="-1" aria-label="Previous apps"></button>
+        <button class="part right" data-part="r" data-step="1" aria-label="Next layout"></button>
+        <button class="part down" data-part="d" data-row="1" aria-label="More apps"></button>
+        <button class="part left" data-part="l" data-step="-1" aria-label="Previous layout"></button>
+        <button class="part ok" data-part="ok" data-open="screen" aria-label="Enlarge screen"></button>
+        <button class="part back" data-part="back" data-step="1" aria-label="Switch layout"></button>
+      </div>
+    </div>
+    <button class="round next" data-step="1" aria-label="Next layout"><svg><use href="#arrow"/></svg></button>
+  </section>
+  <section class="chooser">
+    <div class="layout-tools">
+    <div class="modes" role="group" aria-label="Layouts">
+      <button data-layout="0" aria-pressed="true"><svg><use href="#i-icons"/></svg>Icons</button>
+      <button data-layout="1" aria-pressed="false"><svg><use href="#i-compact"/></svg>Compact</button>
+      <button data-layout="2" aria-pressed="false"><svg><use href="#i-list"/></svg>List</button>
+      <button data-layout="3" aria-pressed="false"><svg><use href="#i-cover"/></svg>Cover</button>
+      <button data-layout="4" aria-pressed="false"><svg><use href="#i-shelf"/></svg>Shelf</button>
+    </div>
+    </div>
+    <p class="caption" aria-live="off" aria-atomic="true"><span data-desc>5 × 2 grid · Large icons grouped by folder</span></p>
+  </section>
+</main>
+<footer>
+  <button class="footlink" data-open="controls"><svg><use href="#keys"/></svg><span data-i18n="controls">Controls</span></button>
+  <div class="byline">
+    <span lang="en">Made with <svg role="img" aria-label="love" viewBox="0 0 11 10"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1Z"/></svg> by Yunheng Liu</span>
+    <span aria-hidden="true">·</span>
+    <a href="https://github.com/Kookiejarz/flipper-app-grid" target="_blank" rel="noopener noreferrer" data-i18n="code">Source code</a>
+    <span aria-hidden="true">·</span>
+    <button data-open="licenses" data-i18n="licenses">Licenses</button>
+  </div>
+  <button class="footlink" data-open="screen"><svg><use href="#zoom"/></svg><span data-i18n="expand">Enlarge screen</span></button>
+</footer>
+<dialog id="screen" aria-labelledby="zoomTitle">
+  <div class="dialog-head"><h2 id="zoomTitle">Icons</h2><button class="dismiss" data-close aria-label="Close" autofocus><svg><use href="#close"/></svg></button></div>
+  <div class="bigscreen"><div class="track"></div></div>
+  <div class="pager">
+    <button class="round prev" data-step="-1" aria-label="Previous layout"><svg><use href="#arrow"/></svg></button>
+    <span id="counter">01 / 05</span>
+    <button class="round next" data-step="1" aria-label="Next layout"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <p data-desc class="caption" aria-live="polite"></p>
+</dialog>
+<dialog id="controls" aria-labelledby="controlsTitle">
+  <div class="dialog-head"><h2 id="controlsTitle" data-i18n="controls">Controls</h2><button class="dismiss" data-close aria-label="Close" autofocus><svg><use href="#close"/></svg></button></div>
+  <h3 data-i18n="onScreen">In this preview</h3>
+  <p data-i18n="webHelp">Swipe left or right to change layouts. Swipe up or down to browse apps in Icons, Compact, List or Shelf. The D-pad and keyboard arrows work the same way. Tap the screen or OK to zoom in.</p>
+  <h3 data-i18n="onDevice">On your Flipper Zero</h3>
+  <dl>
+    <div><dt data-i18n="direction">D-pad</dt><dd data-i18n="move">Move the selection</dd></div>
+    <div><dt>OK</dt><dd data-i18n="launch">Launch an app</dd></div>
+    <div><dt data-i18n="holdOK">Hold OK</dt><dd data-i18n="pin">Pin or unpin up to 10 apps</dd></div>
+    <div><dt data-i18n="holdBack">Hold Back</dt><dd data-i18n="change">Switch layouts</dd></div>
+    <div><dt>Back</dt><dd data-i18n="exit">Exit App Grid</dd></div>
+  </dl>
+</dialog>
+<dialog id="licenses" aria-labelledby="licensesTitle">
+  <div class="dialog-head"><h2 id="licensesTitle" data-i18n="licenses">Licenses</h2><button class="dismiss" data-close aria-label="Close" autofocus><svg><use href="#close"/></svg></button></div>
+  <h3>App Grid</h3>
+  <p>© 2026 Yunheng Liu · <a href="https://github.com/Kookiejarz/flipper-app-grid/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a></p>
+  <h3 data-i18n="case">Flipper Zero 3D model</h3>
+  <p><a href="https://github.com/flipperdevices/flipperzero-3d-models" target="_blank" rel="noopener noreferrer">Flipper Devices</a> · <a href="assets/MODEL-LICENSE.txt" download="MODEL-LICENSE.txt">GPLv3</a> · <a href="assets/model-source.zip" download="App-Grid-F7-Source.zip" data-i18n="model">Model source</a></p>
+  <h3 data-i18n="fonts">Typefaces</h3>
+  <p>Geist, Jersey 10, Cormorant Garamond · SIL OFL 1.1</p>
+  <div class="credits"><a href="assets/credits.txt" download="App-Grid-Credits.txt" data-i18n="credits">Download credits and license notices</a></div>
+</dialog>
+<dialog id="download" aria-labelledby="dlTitle">
+  <div class="dialog-head"><h2 id="dlTitle" data-i18n="get">Get App Grid</h2><button class="dismiss" data-close aria-label="Close" autofocus><svg><use href="#close"/></svg></button></div>
+  <p data-i18n="choose">Choose the build that matches your firmware.</p>
+  <a class="build" href="https://github.com/Kookiejarz/flipper-app-grid/releases/download/v1.4/app_grid.fap"><span><strong>Unleashed · unlshd-092</strong><small data-i18n="binary">Download app_grid.fap · v1.4</small></span><svg><use href="#down"/></svg></a>
+  <a class="build" id="build-guide" href="https://github.com/Kookiejarz/flipper-app-grid#build" target="_blank" rel="noopener noreferrer"><span><strong data-i18n="other">Official &amp; other firmware</strong><small data-i18n="source">Build with your firmware’s SDK</small></span><svg><use href="#go"/></svg></a>
+  <h3 data-i18n="install">Install</h3>
+  <p><span data-i18n="instA">Use qFlipper to copy </span><code>app_grid.fap</code><span data-i18n="instB"> to </span><code>SD/apps/Tools/</code><span data-i18n="instC">. Open </span><b>Apps → Tools → App Grid</b><span data-i18n="instD">.</span></p>
+  <a class="catalog" href="https://github.com/flipperdevices/flipper-application-catalog/pull/1498" target="_blank" rel="noopener noreferrer"><span data-i18n="catalog">Flipper Apps Catalog submission</span><svg><use href="#go"/></svg></a>
+</dialog>
+</body>
+</html>
