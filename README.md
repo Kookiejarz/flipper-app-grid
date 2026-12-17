@@ -61,7 +61,7 @@ The build creates `app/dist/app_grid.fap`. To install and run it over USB, use `
 <details>
 <summary>Build targets and desktop preview</summary>
 
-Version 1.4 builds with the official 1.5.1 SDK (API 88.2) and the Unleashed `unlshd-092` SDK (API 88.4). These are build checks. Hardware compatibility can vary.
+Version 1.5 builds with the official 1.5.1 SDK (API 88.2) and the Unleashed `unlshd-092` SDK (API 88.4). These are build checks. Hardware compatibility can vary.
 
 With an SDK already in `~/.ufbt`, run `./build_fap.sh` from the repository root.
 

@@ -61,7 +61,7 @@ ufbt
 <details>
 <summary>已验证的 SDK 和桌面预览</summary>
 
-1.4 版已经用官方 1.5.1 SDK（API 88.2）和 Unleashed `unlshd-092` SDK（API 88.4）编译通过。实际运行情况取决于设备固件。
+1.5 版已经用官方 1.5.1 SDK（API 88.2）和 Unleashed `unlshd-092` SDK（API 88.4）编译通过。实际运行情况取决于设备固件。
 
 如果 `~/.ufbt` 已配置 SDK，也可以在仓库根目录运行 `./build_fap.sh`。
 
