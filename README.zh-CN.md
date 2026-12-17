@@ -2,9 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-看腻了 Flipper Zero 的默认布局，也不想再一层层翻菜单找应用？
-
-**App Grid 让应用管理焕然一新。**
+**全新布局，焕然一新**
 
 [**在线体验**](https://grid.liuu.org/?lang=zh) · [**下载 .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [安装](#安装) · [编译](#编译) · [MIT 许可](LICENSE)
 

@@ -2,9 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Tired of digging through the same old menus to find an app on your Flipper Zero?
-
-**App Grid** puts a fresh spin on how you organize and launch your apps.
+**Tired of searching for apps?**
 
 [**Live demo**](https://grid.liuu.org/?lang=en) · [**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [MIT](LICENSE)
 
