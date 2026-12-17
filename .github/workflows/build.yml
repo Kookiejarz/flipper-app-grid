@@ -12,7 +12,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-    paths: ["app/**", ".github/workflows/build.yml"]
+    paths: ["app/**", "tools/**", ".github/workflows/build.yml"]
   schedule:
     - cron: "17 6 * * 1" # Mondays
   workflow_dispatch:
@@ -26,8 +26,38 @@ permissions:
   contents: read
 
 jobs:
+  icons:
+    name: Icons
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check app/icons are 10 x 10 and black and white
+        run: python3 tools/icons.py
+
+  # What to build and where it goes. Refreshing the latest release builds that
+  # release's tag, so unreleased changes on main never reach its files.
+  target:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.pick.outputs.ref }}
+      tag: ${{ steps.pick.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - id: pick
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == schedule || ( "$GITHUB_EVENT_NAME" == workflow_dispatch && "${{ inputs.publish }}" == true ) ]]; then
+            tag=$(gh release view --json tagName -q .tagName)
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: ${{ matrix.name }}
+    needs: target
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,6 +74,8 @@ jobs:
             index: https://up.unleashedflip.com/directory.json
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.target.outputs.ref }}
 
       - name: Build against the latest ${{ matrix.name }} release
         id: build
@@ -79,12 +111,9 @@ jobs:
           path: out/*
 
   publish:
-    name: Publish to the release
-    needs: build
-    if: >-
-      startsWith(github.ref, 'refs/tags/v') ||
-      github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    name: Publish to ${{ needs.target.outputs.tag }}
+    needs: [target, build]
+    if: needs.target.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -97,23 +126,20 @@ jobs:
           path: out
           merge-multiple: true
 
-      - name: Pick the release
-        id: release
+      - name: Create the release for a new tag
+        env:
+          TAG: ${{ needs.target.outputs.tag }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            tag="${GITHUB_REF#refs/tags/}"
-            gh release view "$tag" >/dev/null 2>&1 ||
-              gh release create "$tag" --title "App Grid ${tag#v}" --verify-tag \
-                --notes "Pick the file for your firmware below and copy it to \`SD/apps/Tools/\`."
-          else
-            tag=$(gh release view --json tagName -q .tagName)
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --title "App Grid ${TAG#v}" --verify-tag \
+              --notes "Pick the file for your firmware below and copy it to \`SD/apps/Tools/\`."
 
       - name: Upload one file per firmware
+        env:
+          TAG: ${{ needs.target.outputs.tag }}
         run: |
           for fap in out/*.fap; do
             label=$(cat "${fap%.fap}.label")
-            gh release upload "${{ steps.release.outputs.tag }}" "$fap#$label" --clobber
+            gh release upload "$TAG" "$fap#$label" --clobber
             echo "- \`$(basename "$fap")\`: $label" >> "$GITHUB_STEP_SUMMARY"
           done
