@@ -140,7 +140,8 @@
   }
   function sync(){
     controls.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===current)));
-    $('#zoomTitle').textContent=names[current];
+    $('#zoomTitle span').textContent=names[current];
+    $('#zoomTitle use').setAttribute('href',$(`[data-layout="${current}"] use`).getAttribute('href'));
     $('#counter').textContent='0'+(current+1)+' / 05';
     const count=gallery[current].length;
     const page=pages[current]+1;
