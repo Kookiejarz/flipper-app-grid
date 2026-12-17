@@ -1,0 +1,119 @@
+name: Build
+
+# Builds app_grid.fap for the latest release of each firmware and keeps the
+# latest GitHub release supplied with one file per firmware:
+#   app_grid-official.fap, app_grid-momentum.fap, app_grid-unleashed.fap
+# A .fap only runs on the firmware API it was built for, so the weekly run
+# rebuilds against new firmware releases and replaces the files. app_grid.fap
+# is kept as a copy of the Unleashed build, for links made before there were three.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths: ["app/**", ".github/workflows/build.yml"]
+  schedule:
+    - cron: "17 6 * * 1" # Mondays
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Replace the files on the latest release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - firmware: official
+            name: Official
+            index: https://update.flipperzero.one/firmware/directory.json
+          - firmware: momentum
+            name: Momentum
+            index: https://up.momentum-fw.dev/firmware/directory.json
+          - firmware: unleashed
+            name: Unleashed
+            index: https://up.unleashedflip.com/directory.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build against the latest ${{ matrix.name }} release
+        id: build
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          app-dir: app
+          sdk-index-url: ${{ matrix.index }}
+          sdk-channel: release
+          sdk-hw-target: f7
+
+      - name: Name the file for its firmware
+        id: file
+        env:
+          STATUS: ${{ steps.build.outputs.ufbt-status }}
+          API: ${{ steps.build.outputs.api-version }}
+        run: |
+          mkdir -p out
+          cp app/dist/app_grid.fap "out/app_grid-${{ matrix.firmware }}.fap"
+          version=$(jq -r '.version // empty' <<<"$STATUS")
+          label="${{ matrix.name }} ${version:-latest} · F7 · API ${API}"
+          echo "$label" > "out/app_grid-${{ matrix.firmware }}.label"
+          # app_grid.fap stays the Unleashed build, for links made before 1.5
+          if [ "${{ matrix.firmware }}" = unleashed ]; then
+            cp app/dist/app_grid.fap out/app_grid.fap
+            echo "$label" > out/app_grid.label
+          fi
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "### ${{ matrix.name }}: built for $label" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app_grid-${{ matrix.firmware }}
+          path: out/*
+
+  publish:
+    name: Publish to the release
+    needs: build
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Pick the release
+        id: release
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            gh release view "$tag" >/dev/null 2>&1 ||
+              gh release create "$tag" --title "App Grid ${tag#v}" --verify-tag \
+                --notes "Pick the file for your firmware below and copy it to \`SD/apps/Tools/\`."
+          else
+            tag=$(gh release view --json tagName -q .tagName)
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Upload one file per firmware
+        run: |
+          for fap in out/*.fap; do
+            label=$(cat "${fap%.fap}.label")
+            gh release upload "${{ steps.release.outputs.tag }}" "$fap#$label" --clobber
+            echo "- \`$(basename "$fap")\`: $label" >> "$GITHUB_STEP_SUMMARY"
+          done
