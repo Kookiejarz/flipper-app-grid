@@ -76,6 +76,13 @@ Close App Grid, delete only `SD/apps_data/app_grid/index.bin`, then reopen it. L
 
 </details>
 
+<details>
+<summary>Why does an app show a letter instead of an icon?</summary>
+
+The app ships without an icon, so App Grid draws the first letter or digit of its name. The firmware’s settings apps get drawn icons instead. To add one for another app, see [the icon guide](app/icons/README.md): a 10 × 10 black-and-white PNG and one line of code. [Contributions](CONTRIBUTING.md) are welcome.
+
+</details>
+
 ## Build
 
 Configure [uFBT](https://github.com/flipperdevices/flipperzero-ufbt#managing-the-sdk) for your firmware. Build from the repository root.

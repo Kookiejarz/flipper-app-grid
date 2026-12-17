@@ -76,6 +76,13 @@ App Grid 会记住你选的布局。点击上方的预览图或下表中的布�
 
 </details>
 
+<details>
+<summary>为什么有的应用显示一个字母，而不是图标？</summary>
+
+这个应用本身没有图标，App Grid 就用它名称的首个字母或数字画一个。固件自带的设置应用则配有手绘图标。想给其他应用补图标，请看[图标规范](app/icons/README.md)：一张 10 × 10 的黑白 PNG，加一行代码即可。欢迎[参与贡献](CONTRIBUTING.md)。
+
+</details>
+
 ## 编译
 
 为设备固件配置好 [uFBT](https://github.com/flipperdevices/flipperzero-ufbt#managing-the-sdk)，在仓库根目录运行以下命令。
