@@ -327,8 +327,10 @@
       if(dragged&&e.detail>0&&!e.target.closest('.round,.dismiss')){e.preventDefault();e.stopImmediatePropagation()}
     },true);
   }
-  // A trackpad can send momentum for a long time after a swipe. A new
-  // direction, a fresh impulse or a separate wheel tick starts another turn.
+  // One trackpad swipe is one step, momentum included. Its events grow while the
+  // finger moves and then die away, often repeating a value on the way down. A
+  // pause, a new direction, a mouse wheel notch, or events growing again after
+  // they had started to die away (the next swipe) start another turn.
   let wheel=null;
   document.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.metaKey||e.defaultPrevented)return;
@@ -349,11 +351,13 @@
     if(wheel&&gap<75&&axis!==wheel.axis&&Math.max(x,y)<Math.min(x,y)*1.6)return;
     const changed=!wheel||axis!==wheel.axis||dir!==wheel.dir;
     const tick=e.deltaMode!==0||(magnitude>=80&&gap>=38);
-    const impulse=wheel?.fired&&magnitude>=8&&magnitude>wheel.last*1.55&&t-wheel.start>85;
-    const sustained=wheel?.fired&&t-wheel.start>235&&magnitude>=7&&magnitude>=wheel.last;
-    if(changed||gap>75||tick||impulse||sustained){
-      wheel={axis,dir,start:t,total:0,fired:false};
+    const again=wheel?.falling&&magnitude>=8&&magnitude>=wheel.low*2&&magnitude>wheel.last;
+    if(changed||gap>100||tick||again){
+      wheel={axis,dir,total:0,fired:false,peak:0,low:Infinity,falling:false};
     }
+    wheel.peak=Math.max(wheel.peak,magnitude);
+    if(magnitude<wheel.peak*.6)wheel.falling=true;
+    if(wheel.falling)wheel.low=Math.min(wheel.low,magnitude);
     wheel.last=magnitude;
     wheel.time=t;
     if(wheel.fired)return;
