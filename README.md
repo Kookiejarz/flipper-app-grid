@@ -15,7 +15,7 @@ App Grid is a launcher with five distinct layouts for the Flipper Zero’s monoc
 </p>
 
 <p align="center">
-  <a href="https://grid.liuu.org/?lang=en#compact"><strong>Try Compact in your browser</strong></a> ·
+  <a href="https://grid.liuu.org/?lang=en#compact"><strong>Try App Grid in your browser</strong></a> ·
   <a href="#install">Install</a> ·
   <a href="#controls">Controls</a> ·
   <a href="#build">Build</a> ·
