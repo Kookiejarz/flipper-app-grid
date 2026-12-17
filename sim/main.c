@@ -1,0 +1,163 @@
+/* Desktop preview of App Grid with the apps found in an SD card backup. */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "../app/grid.h"
+#include "canvas_sim.h"
+#include "preview_items.h"
+
+static Grid grid;
+static const char* out_dir;
+
+static void snap(const char* name) {
+    char path[512];
+    Canvas* c = canvas_sim_get();
+    grid_draw(&grid, c);
+    snprintf(path, sizeof(path), "%s/%s.pgm", out_dir, name);
+    if(canvas_sim_write_pgm(c, path) != 0) exit(1);
+}
+
+static void press(GridKey key, GridPress how, int times) {
+    while(times--) grid_key(&grid, key, how);
+}
+
+static uint16_t find(const char* name) {
+    for(uint16_t i = 0; i < grid.count; i++) {
+        if(strstr(grid.items[i].name, name)) return i;
+    }
+    return 0;
+}
+
+static void check(bool ok, const char* what) {
+    if(ok) return;
+    printf("FAILED in layout %u at cell %u: %s\n", grid.layout, grid.at, what);
+    exit(1);
+}
+
+/* the highlight is on a real cell, and on screen in the layouts that scroll */
+static void check_place(void) {
+    GridPlace place, again;
+    check(grid.at < grid.cell_count, "highlight on a cell");
+    grid_remember(&grid, &place);
+    uint16_t top = grid.top;
+    check(place.below_top < 4, "highlight on screen");
+    grid_return(&grid, &place);
+    grid_remember(&grid, &again);
+    check(grid.top == top && !memcmp(&place, &again, sizeof(place)), "returns to the same place");
+}
+
+static void jump_to(uint16_t item) {
+    grid.at = 0;
+    if(item) {
+        while(grid.cells[grid.at] != item || grid.at < grid.first[2]) grid.at++;
+    }
+    grid_layout(&grid);
+    grid.announce = false;
+}
+
+/* every key from every cell: nothing may crash or lose the highlight, and the
+ * layout has to be able to reach every app */
+static void walk_everything(void) {
+    Canvas* c = canvas_sim_get();
+    for(uint16_t cell = 0; cell < grid.cell_count; cell++) {
+        for(int key = GridUp; key <= GridRight; key++) {
+            for(int how = GridShort; how <= GridRepeat; how++) {
+                grid.at = cell;
+                grid_layout(&grid);
+                check(grid.at == cell, "laying out again keeps the place");
+                grid_key(&grid, (GridKey)key, (GridPress)how);
+                check_place();
+            }
+        }
+        if(cell % 7 == 0) grid_draw(&grid, c);
+    }
+    GridKey forward = grid.layout == GridLayoutList ? GridDown : GridRight;
+    grid.at = 0;
+    for(uint16_t cell = 0; cell < grid.cell_count; cell++) {
+        check(grid.at == cell, "forward goes through every app");
+        press(forward, GridShort, 1);
+    }
+    check(grid.at == 0, "forward goes round");
+    GridItem* kept = malloc(grid.count * sizeof(GridItem));
+    memcpy(kept, grid.items, grid.count * sizeof(GridItem));
+    for(int i = 0; i < 60; i++) {
+        press(GridOk, GridLong, 1);
+        check_place();
+        press(GridDown, GridShort, 3);
+        press(GridRight, GridShort, 1);
+    }
+    memcpy(grid.items, kept, grid.count * sizeof(GridItem)); /* the pins as they were */
+    free(kept);
+    grid_layout(&grid);
+}
+
+int main(int argc, char** argv) {
+    if(argc != 2) return 2;
+    out_dir = argv[1];
+
+    snap("0_empty");
+    grid_make_room(&grid, sizeof(preview_items) / sizeof(preview_items[0]));
+    grid.count = grid.room;
+    memcpy(grid.items, preview_items, grid.count * sizeof(GridItem));
+    grid.group_count = sizeof(preview_groups) / sizeof(preview_groups[0]);
+    for(uint8_t i = 0; i < grid.group_count; i++) snprintf(grid.groups[i], sizeof(grid.groups[i]), "%s", preview_groups[i]);
+    grid_layout(&grid);
+    snap("1_first_run");
+
+    /* a lived-in state: a few pins, a few recents */
+    grid.items[find("Snake")].pinned = 1;
+    grid.items[find("Bluetooth Remote")].pinned = 1;
+    grid.items[find("Weather")].pinned = 1;
+    grid.items[find("Picopass")].pinned = 1;
+    grid_touch(&grid, find("Tetris"));
+    grid_touch(&grid, find("NRF24"));
+    grid_touch(&grid, find("Clock"));
+    grid_layout(&grid);
+
+    static const char* const names[GridLayoutCount] = {"icons", "small", "list", "cover", "shelf"};
+    for(int layout = 0; layout < GridLayoutCount; layout++) {
+        char name[32];
+        check(grid.layout == layout, "layouts come in order");
+        snprintf(name, sizeof(name), "%d%c_%s_switched", layout + 1, 'a', names[layout]);
+        snap(name);
+        jump_to(0);
+        snprintf(name, sizeof(name), "%d%c_%s_pinned", layout + 1, 'b', names[layout]);
+        snap(name);
+        jump_to(find("NFC Eink"));
+        snprintf(name, sizeof(name), "%d%c_%s_middle", layout + 1, 'c', names[layout]);
+        snap(name);
+        jump_to((uint16_t)(find("Sub-GHz Remote") ? find("Sub-GHz Remote") : find("Weather")));
+        snprintf(name, sizeof(name), "%d%c_%s_long_folder", layout + 1, 'd', names[layout]);
+        snap(name);
+        walk_everything();
+
+        /* changing the layout keeps the highlight on the same app in the same section */
+        jump_to(find("NFC Eink"));
+        GridPlace before, after;
+        grid_remember(&grid, &before);
+        check(grid_key(&grid, GridBack, GridLong) == GridChanged, "holding back changes the layout");
+        check(grid_key(&grid, GridBack, GridRepeat) == GridNothing && grid.announce, "holding on does no more");
+        grid_remember(&grid, &after);
+        check(!strcmp(before.file, after.file) && !strcmp(before.section, after.section), "same app after the change");
+    }
+    check(grid.layout == 0, "layouts go round");
+    grid_make_room(&grid, 0);
+
+    /* as many apps as there can be, in one folder, and a single one */
+    for(uint16_t count = GRID_MAX; count; count = count > 1 ? 1 : 0) {
+        grid_make_room(&grid, count);
+        grid.count = count;
+        grid.group_count = 1;
+        for(uint16_t i = 0; i < count; i++) snprintf(grid.items[i].file, GRID_FILE, "Games/%u.fap", i);
+        grid_layout(&grid);
+        for(int layout = 0; layout < GridLayoutCount; layout++) {
+            walk_everything();
+            grid_key(&grid, GridBack, GridLong);
+        }
+        grid_make_room(&grid, 0);
+    }
+    printf("all checks passed\n");
+    return 0;
+}
