@@ -25,7 +25,9 @@ To make an offline HTML file that opens directly in a browser, run `python3 stan
 - Language follows the browser by default and can be switched at the top of the page. Try `?lang=zh#compact` or `?lang=en#shelf` for a specific initial view.
 - The download panel distinguishes the Unleashed build from instructions for compiling against another firmware SDK. On a real device, hold Back to change layouts.
 
-The first word turns once on load and on returning to Icons. Tap, hover over or focus and activate the word to replay. Selecting title text suspends the flip. The tagline uses Cormorant Garamond Italic. All three typefaces and the four-square site icon are local.
+The four squares in the App Grid logo hop clockwise once on load. Hover over the logo or activate the home link to replay. The first word of the headline turns once on load and on returning to Icons. Tap, hover over or focus and activate the word to replay. Selecting title text suspends the flip. Both animations respect reduced motion.
+
+The tagline uses Cormorant Garamond Italic. All three typefaces and the four-square site icon are local.
 
 ## Assets
 

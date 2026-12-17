@@ -2,9 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
-  const names = ['Icons','Compact','List','Cover','Shelf'];
-  const {captions,localize}=window.appGridText;
-  const sources=['assets/ss0.png','assets/ss1.png','assets/ss2.png','assets/ss3.png','assets/ss4.png'];
+  const {captions,localize,names,sources,initial}=window.appGridText;
   // Page zero uses the device capture. Subsequent pages come from grid_draw().
   const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]].map((url,j)=>{
     const img=new Image(512,256);
@@ -18,6 +16,23 @@
   const unit=$('#device'), stage=$('#stage'), zoom=$('#screen');
   const display = window.flipperModel(unit);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const home=$('#home'), tiles=$$('.brand-mark rect');
+  function hopTiles(){
+    if(reduced.matches||document.hidden||tiles.some(tile=>tile.getAnimations().length))return;
+    const hop=[
+      {transform:'none'},
+      {transform:'scale(1.06,.90)',offset:.14,easing:'ease-out'},
+      {transform:'translateY(-38%) scale(.98,1.03)',offset:.47,easing:'ease-in'},
+      {transform:'scale(1.06,.91)',offset:.8,easing:'ease-out'},
+      {transform:'none'}
+    ];
+    tiles.forEach((tile,i)=>tile.animate(hop,{duration:420,delay:i*85}));
+  }
+  home.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hopTiles()});
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches)tiles.forEach(tile=>tile.getAnimations().forEach(a=>a.cancel()));
+  });
+  document.fonts.ready.then(hopTiles);
   const flip=$('.flip-trigger'),heading=$('h1');
   function selectedTitle(){
     const selection=getSelection();
@@ -46,7 +61,7 @@
   reduced.addEventListener('change',resetFlip);
   document.fonts.ready.then(()=>setTimeout(playFlip,290));
   const idx=n=>(n+names.length)%names.length;
-  let current=0, lang=document.documentElement.lang.slice(0,2), gesture=null, limit=0, pulseTimer;
+  let current=initial, lang=document.documentElement.lang.slice(0,2), gesture=null, limit=0, pulseTimer;
   const controls=$$('[data-layout]');
   const tracks=$$('.track');
   // These are actual grid_key() steps, drawn by the app's C renderer.
@@ -195,7 +210,13 @@
     const b=box.getBoundingClientRect();
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)box.close();
   }));
-  $('#home').addEventListener('click',e=>{e.preventDefault();pages.fill(0);go(0,-current);window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'})});
+  home.addEventListener('click',e=>{
+    e.preventDefault();
+    hopTiles();
+    pages.fill(0);
+    go(0,-current);
+    window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+  });
   document.addEventListener('keydown',e=>{
     const dialog=$('dialog[open]');
     if(e.metaKey||e.altKey||e.ctrlKey||(dialog&&dialog!==zoom))return;
@@ -327,9 +348,6 @@
     display.tilt(((e.clientX-b.left)/b.width-.5)*1.46,((e.clientY-b.top)/b.height-.5)*1.28);
   });
   unit.addEventListener('pointerleave',()=>{display.tilt(0,0)});
-  paint(0);
-  const hash=location.hash.slice(1).toLowerCase();
-  const initial=names.findIndex(name=>name.toLowerCase()===(hash==='small'?'compact':hash));
-  if(initial>0)go(initial,initial);
+  paint(current);
   schedule();
 })();

@@ -2,6 +2,11 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
+  const controls=$$('[data-layout]');
+  const names=controls.map(button=>button.textContent.trim());
+  const sources=['assets/ss0.png','assets/ss1.png','assets/ss2.png','assets/ss3.png','assets/ss4.png'];
+  const hash=location.hash.slice(1).toLowerCase();
+  const initial=Math.max(0,names.findIndex(name=>name.toLowerCase()===(hash==='small'?'compact':hash)));
   const captions = {
     en: [
       '5 × 2 grid · Large icons grouped by folder',
@@ -40,14 +45,22 @@
     $('.flip-trigger').title=use?'重播翻转动画':'Replay animation';
     $('#language span').textContent=use?'EN':'中文';
     $('#language').setAttribute('aria-label',use?'Switch to English':'切换到中文');
-    $('[data-desc]').textContent=captions[l][0];
   }
   let preferred=null;
   try{preferred=localStorage.getItem('appGridLanguage')}catch{}
   const query=new URLSearchParams(location.search);
   const browserLang=navigator.language.toLowerCase().startsWith('zh')?'zh':'en';
   const langParam=query.get('lang');
-  localize(['en','zh'].includes(langParam)?langParam:(['en','zh'].includes(preferred)?preferred:browserLang));
+  const lang=['en','zh'].includes(langParam)?langParam:(['en','zh'].includes(preferred)?preferred:browserLang);
+  localize(lang);
 
-  window.appGridText={captions,localize};
+  // Show the linked layout before the deferred viewer scripts arrive.
+  $('[data-desc]').textContent=captions[lang][initial];
+  if(initial){
+    controls.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===initial)));
+    const lcd=$('.lcd img');
+    lcd.src=sources[initial];
+    lcd.alt=names[initial];
+  }
+  window.appGridText={captions,localize,names,sources,initial};
 })();
