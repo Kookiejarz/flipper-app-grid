@@ -7,7 +7,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Tools",
     fap_icon="icon.png",
-    fap_description="An icon grid launcher for the apps on the SD card, with pinned and recent apps up front. Hold Back to change the layout.",
+    fap_description="Browse and launch apps from your SD card in five layouts.",
     fap_author="Kookiejarz",
     fap_version="1.4",
 )
