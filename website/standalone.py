@@ -1,15 +1,14 @@
 """Build the offline edition with Python 3.9 or newer. No external packages."""
 from pathlib import Path
 from base64 import b64encode
+from build import inline_page
 import sys
 
 def encode(path):
     return b64encode(path.read_bytes()).decode('ascii')
 
 def standalone(root):
-    text=(root/'index.html').read_text(encoding='utf8')
-    css=(root/'style.css').read_text(encoding='utf8')
-    text=text.replace('<link rel="stylesheet" href="style.css">','<style>\n'+css+'\n</style>')
+    text=inline_page(root)
     mesh=encode(root/'assets/f7.mesh.gz')
     bundle='<script type="application/octet-stream" id="model-data">'+mesh+'</script>\n'
     for f in ['device.js','assets/pages.js','main.js']:

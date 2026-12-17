@@ -6,12 +6,13 @@ An interactive preview of five launcher layouts on a WebGL model. The initial LC
 
 ## Local preview
 
-Netlify serves `website/public/` directly. The repository’s [netlify.toml](../netlify.toml) sets the publish directory. The demo loads all its assets locally and needs no build step.
+Netlify runs `python3 website/build.py` and serves `website/dist/`. The build embeds the stylesheet, all three WOFF2 fonts and the initial language selection in the HTML, so the first frame does not depend on extra font or script requests. Chinese characters use the device’s system fonts.
 
-Run this command from `website/`, then open [the local preview](http://127.0.0.1:8000/).
+Run these commands from `website/` with Python 3.9 or newer, then open [the local preview](http://127.0.0.1:8000/).
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+python3 build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
 To make an offline HTML file that opens directly in a browser, run `python3 standalone.py`. It inlines the fonts, screenshots, model and notices. Browsers without WebGL 2 or gzip decompression can operate the same display on a pre-rendered case.

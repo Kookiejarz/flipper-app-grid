@@ -3,32 +3,7 @@
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
   const names = ['Icons','Compact','List','Cover','Shelf'];
-  const captions = {
-    en: [
-      '5 × 2 grid · Large icons grouped by folder',
-      '9 × 4 grid · Up to 36 apps at once',
-      'Four rows of app names and icons',
-      'One app in focus, two on each side',
-      'One row per section. The active row expands.'
-    ],
-    zh: [
-      '5 × 2 大图标，按文件夹分行',
-      '9 × 4 小图标，一屏最多 36 个',
-      '四行列表，图标和名称并排显示',
-      '选中图标居中放大，两侧各留两个',
-      '每个分区一行，当前行自动放大'
-    ]
-  };
-  const zh = {download:'下载',titleA:'翻一翻',titleRest:'，',titleB:'选个顺手的',
-    controls:'操作指南',code:'源代码',licenses:'开源许可',expand:'放大屏幕',onScreen:'在这个页面上',
-    webHelp:'左右滑动切换布局。Icons、Compact、List 和 Shelf 还可以上下滑动浏览应用。机身和键盘的方向键也能这样操作。点击屏幕或 OK 键放大。',
-    case:'Flipper Zero 三维模型',fonts:'字体',model:'模型源文件',credits:'下载作者信息与许可声明',
-    onDevice:'在 Flipper Zero 上',direction:'方向键',move:'移动光标',launch:'启动应用',holdOK:'长按 OK',pin:'置顶或取消置顶，最多 10 个',holdBack:'长按 Back',change:'切换布局',exit:'退出 App Grid',
-    get:'下载 App Grid',choose:'根据你的设备固件选择安装方式。',binary:'下载 app_grid.fap · v1.4',other:'官方固件及其他固件',source:'使用对应固件的 SDK 编译',install:'安装',
-    instA:'用 qFlipper 将 ',instB:' 复制到 ',instC:'，然后打开 ',instD:'。',catalog:'查看 Flipper 官方目录上架申请'};
-  const labels = {'Previous apps':'上一页应用','More apps':'下一页应用','Previous layout':'上一种布局','Next layout':'下一种布局','Switch layout':'切换布局','Close':'关闭','Enlarge screen':'放大屏幕','Layouts':'布局','App Grid gallery':'App Grid 布局预览'};
-  const elementMap = $$('[data-i18n]').map(el=>[el, el.textContent]);
-  const ariaMap = $$('[aria-label]').filter(el=>labels[el.getAttribute('aria-label')]).map(el=>[el,el.getAttribute('aria-label')]);
+  const {captions,localize}=window.appGridText;
   const sources=['assets/ss0.png','assets/ss1.png','assets/ss2.png','assets/ss3.png','assets/ss4.png'];
   // Page zero uses the device capture. Subsequent pages come from grid_draw().
   const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]].map((url,j)=>{
@@ -71,7 +46,7 @@
   reduced.addEventListener('change',resetFlip);
   document.fonts.ready.then(()=>setTimeout(playFlip,290));
   const idx=n=>(n+names.length)%names.length;
-  let current=0, lang='en', gesture=null, limit=0, pulseTimer;
+  let current=0, lang=document.documentElement.lang.slice(0,2), gesture=null, limit=0, pulseTimer;
   const controls=$$('[data-layout]');
   const tracks=$$('.track');
   // These are actual grid_key() steps, drawn by the app's C renderer.
@@ -125,7 +100,11 @@
   document.addEventListener('visibilitychange',schedule);
   window.addEventListener('pageshow',schedule);
   window.addEventListener('pagehide',stopClock);
-  $$('dialog').forEach(box=>box.addEventListener('close',schedule));
+  $$('dialog').forEach(box=>box.addEventListener('close',()=>{
+    wheel=null;
+    if(gesture)abort();
+    schedule();
+  }));
 
   function paint(index, dir=0, amount=0, axis='X', previous=null) {
     const slide=p=>'translate'+axis+'('+p+'%)';
@@ -158,29 +137,11 @@
     updatePlay();
     $('.lcd').setAttribute('aria-label',(lang==='zh'?'放大屏幕':'Enlarge screen')+' · '+names[current]);
   }
-  function localize(l){
-    lang=l;
-    const use=l==='zh';
-    $('#build-guide').href='https://github.com/Kookiejarz/flipper-app-grid'+
-      (use?'/blob/main/README.zh-CN.md#编译':'#build');
-    document.documentElement.lang=use?'zh-CN':'en';
-    document.title=use?'App Grid · 为 Flipper Zero 选个顺手的布局':'App Grid — Flip through your apps on Flipper Zero';
-    elementMap.forEach(([el,original])=>{el.textContent=use?zh[el.dataset.i18n]:original});
-    ariaMap.forEach(([el,original])=>el.setAttribute('aria-label',use?labels[original]:original));
-    $('.flip-back').dataset.word=$('.flip-front').textContent;
-    flip.title=use?'重播翻转动画':'Replay animation';
-    $('#language span').textContent=use?'EN':'中文';
-    $('#language').setAttribute('aria-label',use?'Switch to English':'切换到中文');
-    sync();
-  }
-  let preferred=null;
-  try{preferred=localStorage.getItem('appGridLanguage')}catch{}
-  const query=new URLSearchParams(location.search);
-  const browserLang=navigator.language.toLowerCase().startsWith('zh')?'zh':'en';
-  const langParam=query.get('lang');
-  localize(['en','zh'].includes(langParam)?langParam:(['en','zh'].includes(preferred)?preferred:browserLang));
+  sync();
   $('#language').addEventListener('click',()=>{
-    localize(lang==='zh'?'en':'zh');
+    lang=lang==='zh'?'en':'zh';
+    localize(lang);
+    sync();
     playFlip();
     try{localStorage.setItem('appGridLanguage',lang)}catch{}
   });
@@ -213,6 +174,7 @@
     }
   }
   function open(id){
+    wheel=null;
     if(gesture)abort();
     if(id==='screen'){pulse('ok');display.tilt(0,0)}
     const box=document.getElementById(id);
@@ -255,7 +217,7 @@
       e.preventDefault();if(zoom.open)zoom.close();else open('screen');
     }
   });
-  const clips=[stage,$('.bigscreen')];
+  const clips=[stage,zoom];
   function follow(amount,axis){
     const sign=amount>0?-1:1,vertical=axis==='Y';
     if(vertical&&gallery[current].length===1)return;
@@ -282,14 +244,18 @@
     zone.addEventListener('pointerdown',e=>{
       if(!e.isPrimary||e.button!==0)return;
       dragged=false;
-      if(e.target.closest('.round'))return;
+      if(e.target.closest('.round,.dismiss')||(zone===zoom&&e.target===zoom))return;
+      wheel=null;
       stopClock();
       const part=e.target.closest('[data-part]')?.dataset.part;
       if(part)display.press(part);
-      gesture={x:e.clientX,y:e.clientY,time:performance.now(),id:e.pointerId,moved:false,offset:0};
+      gesture={zone,x:e.clientX,y:e.clientY,time:performance.now(),id:e.pointerId,moved:false,offset:0};
+    });
+    zone.addEventListener('lostpointercapture',e=>{
+      if(gesture?.id===e.pointerId&&gesture.zone===zone&&e.target===zone)abort();
     });
     zone.addEventListener('pointermove',e=>{
-      if(!gesture||e.pointerId!==gesture.id)return;
+      if(!gesture||gesture.zone!==zone||e.pointerId!==gesture.id)return;
       const x=e.clientX-gesture.x,y=e.clientY-gesture.y;
       if(!gesture.moved){
         if(Math.max(Math.abs(y),Math.abs(x))<8)return;
@@ -303,33 +269,45 @@
       if(!reduced.matches)follow(gesture.offset,gesture.axis);
     });
     zone.addEventListener('click',e=>{
-      if(dragged&&e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
+      if(dragged&&e.detail>0&&!e.target.closest('.round,.dismiss')){e.preventDefault();e.stopImmediatePropagation()}
     },true);
   }
-  // Trackpads emit a tail of smaller deltas. Treat those as part of one gesture.
-  let wheel=0,now=0,locked=false,wheelAxis=null;
+  // A trackpad can send momentum for a long time after a swipe. A new
+  // direction, a fresh impulse or a separate wheel tick starts another turn.
+  let wheel=null;
   document.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey||gesture||e.defaultPrevented)return;
+    if(e.ctrlKey||e.metaKey||e.defaultPrevented)return;
     const dialog=$('dialog[open]');
     if(dialog&&dialog!==zoom)return;
+    const x=Math.abs(e.deltaX),y=Math.abs(e.deltaY);
+    if(!zoom.open&&y>=x&&document.documentElement.scrollHeight>innerHeight+2&&!stage.contains(e.target))return;
+    if(e.cancelable)e.preventDefault();
+    if(gesture||(!x&&!y))return;
+
     const t=performance.now();
-    if(t-now>165){wheelAxis=null;wheel=0;locked=false}
-    const horizontal=wheelAxis===null?Math.abs(e.deltaX)>Math.abs(e.deltaY):wheelAxis;
-    if(!horizontal){
-      if(zoom.open&&zoom.scrollHeight>zoom.clientHeight+2&&!e.target.closest('.bigscreen'))return;
-      if(!zoom.open&&document.documentElement.scrollHeight>innerHeight+2&&!e.target.closest('.machine'))return;
+    const axis=x>y?'X':'Y';
+    const units=e.deltaMode===1?22:e.deltaMode===2?300:1;
+    const delta=(axis==='X'?e.deltaX:e.deltaY)*units;
+    const magnitude=Math.abs(delta),dir=Math.sign(delta);
+    const gap=wheel?t-wheel.time:Infinity;
+    if(magnitude<1)return;
+    if(wheel&&gap<75&&axis!==wheel.axis&&Math.max(x,y)<Math.min(x,y)*1.6)return;
+    const changed=!wheel||axis!==wheel.axis||dir!==wheel.dir;
+    const tick=e.deltaMode!==0||(magnitude>=80&&gap>=38);
+    const impulse=wheel?.fired&&magnitude>=8&&magnitude>wheel.last*1.55&&t-wheel.start>85;
+    const sustained=wheel?.fired&&t-wheel.start>235&&magnitude>=7&&magnitude>=wheel.last;
+    if(changed||gap>75||tick||impulse||sustained){
+      wheel={axis,dir,start:t,total:0,fired:false};
     }
-    const delta=(horizontal?e.deltaX:e.deltaY)*(e.deltaMode===1?22:e.deltaMode===2?300:1);
-    if(!delta)return;
-    e.preventDefault();
-    if(wheel*delta<0&&Math.abs(delta)>4){locked=false;wheel=0}
-    if(Math.abs(delta)>=3)wheelAxis=horizontal;
-    now=t;wheel+=delta;
-    if(!locked&&Math.abs(wheel)>=28){
-      const d=Math.sign(wheel);
-      go(current+d,d,0,null,horizontal?'X':'Y');locked=true;
+    wheel.last=magnitude;
+    wheel.time=t;
+    if(wheel.fired)return;
+    wheel.total+=magnitude;
+    if(wheel.total>=26){
+      wheel.fired=true;
+      go(current+dir,dir,0,null,axis);
     }
-  },{passive:false});
+  },{passive:false,capture:true});
   window.addEventListener('pointerup',e=>{
     if(!gesture||gesture.id!==e.pointerId)return;
     const snap=gesture;clearGesture();

@@ -1,6 +1,6 @@
-@font-face{font-family:Cormorant;src:url(assets/italic.woff2) format("woff2");font-style:italic;font-weight:550;font-display:swap}
-@font-face{font-family:Geist;src:url(assets/geist.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-@font-face{font-family:Pixel;src:url(assets/pixel.woff2) format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Cormorant;src:url(assets/italic.woff2) format("woff2");font-style:italic;font-weight:550;font-display:block}
+@font-face{font-family:Geist;src:url(assets/geist.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:block}
+@font-face{font-family:Pixel;src:url(assets/pixel.woff2) format("woff2");font-style:normal;font-weight:400;font-display:block}
 :root{--ink:#1b1c1c;--secondary:#60615f;--orange:#f46d16;--paper:#f8f8f5;--line:#dfdfd9;--bar:clamp(68px,10svh,104px);--base:clamp(58px,8svh,90px);--side:clamp(22px,5vw,92px);--unit:min(70vw,1100px,max(610px,calc(134svh - 214px)));font:16px/1.45 Geist,system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
 *,*::before,*::after{box-sizing:border-box}
 body,h1,h2,h3,p,dl,dd{margin:0}
@@ -36,7 +36,7 @@ h1 em{color:var(--orange);white-space:nowrap;font-family:Pixel,monospace;font-st
 :lang(zh-CN) h1 em{font-family:inherit;font-weight:inherit;letter-spacing:inherit;font-size:inherit}
 
 .stage{overflow-x:clip;width:100%;position:relative;display:grid;place-items:center;isolation:isolate}
-.stage,.bigscreen{user-select:none;-webkit-user-select:none;touch-action:pinch-zoom;overscroll-behavior-x:contain}
+.stage,.bigscreen{user-select:none;-webkit-user-select:none;touch-action:pinch-zoom;overscroll-behavior:none}
 .stage .dots{position:absolute;inset:-8% 0 -6%;background-image:radial-gradient(#cbc9c1 .95px,transparent 1px);background-size:18px 18px;background-position:center;mask-image:radial-gradient(ellipse 55% 50% at center,#000 10%,#0009 60%,transparent 100%);z-index:-1;pointer-events:none}
 .machine{position:relative;width:var(--unit);aspect-ratio:100/52;cursor:grab;touch-action:pinch-zoom}
 .machine>*,.face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -84,7 +84,9 @@ footer{height:var(--base);font-size:14px;font-weight:500;letter-spacing:-.012em;
 .byline a:hover,.byline button:hover{color:#c25100}
 #licenses a{text-decoration:underline;text-underline-offset:.2em}
 dialog{margin:auto;max-width:min(500px,calc(100vw - 30px));max-height:90svh;width:100%;padding:30px;border:none;border-radius:28px;color:var(--ink);background:var(--paper);box-shadow:0 24px 110px #12121038;overscroll-behavior:contain}
-body:has(dialog[open]){overflow:hidden}
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+#screen,#screen::backdrop,#screen .track,.bigscreen{touch-action:pinch-zoom;overscroll-behavior:none}
+#screen .track,.bigscreen{overflow:clip}
 dialog::backdrop{background:#1c1a17a3;backdrop-filter:blur(8px)}
 .dialog-head,.pager,dl div,.build{display:flex;align-items:center;justify-content:space-between}
 .dialog-head{gap:10px;margin-bottom:18px}
@@ -105,9 +107,19 @@ dd{text-align:right}dt{font-weight:620;color:var(--ink)}
 .part:disabled{cursor:grab;background:none;box-shadow:none}
 dialog b{color:#3e3e3a;font-weight:580}
 code{font:500 14px ui-monospace,monospace;color:var(--ink)}
-#screen{max-width:min(840px,94vw,132svh);padding:clamp(18px,3vw,34px)}
+#screen{
+  --gap:clamp(10px,2svh,18px);
+  width:min(94vw,840px,max(270px,calc(166svh - 266px)));
+  max-width:94vw;max-height:96svh;overflow:clip;
+  padding:clamp(14px,min(3vw,3.5svh),32px);
+}
+#screen .dialog-head{margin-bottom:var(--gap)}
+#screen .pager{margin:var(--gap) 0}
+#screen .caption{min-height:1.5em}
+#screen .bigscreen{cursor:grab}
+#screen .bigscreen:active{cursor:grabbing}
 .bigscreen{border:clamp(6px,1.5vw,12px) solid #282725;border-radius:15px;padding:2%;cursor:grab}
-.pager{margin:20px 0 14px;justify-content:center;gap:28px}
+.pager{justify-content:center;gap:28px}
 .pager .round{width:42px;background:#ecece8;border:none}
 #counter{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 #screen .caption{font-size:15px;padding:0}
@@ -168,7 +180,7 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
  .footlink{gap:6px}.footlink svg{width:17px;height:17px}
  dialog{padding:22px;border-radius:22px}
  .dialog-head{margin-bottom:15px}h2{font-size:25px}h3{font-size:16px}dialog p,dl{font-size:14px}
- .pager{margin:15px 0 12px}#screen .caption{font-size:14px}
+ #screen .caption{font-size:14px;min-height:3em}
 }
 @media(max-width:365px){
  .primary svg{display:none}.actions{gap:12px}.brand{font-size:19px}
@@ -229,6 +241,22 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
 @media(min-width:540px) and (max-width:639px) and (max-height:480px){
  .intro{display:none}
  .modes button{gap:4px}
+}
+/* Short windows keep both paging controls in the title row. */
+@media(max-height:500px) and (min-width:420px){
+ #screen{width:min(94vw,840px,max(290px,calc(166svh - 154px)));padding:10px 14px;border-radius:20px}
+ #screen .dialog-head{height:34px;margin-bottom:6px}
+ #screen h2{font-size:clamp(17px,3.4vw,22px)}
+ #screen .pager{position:absolute;top:10px;left:55%;transform:translateX(-50%);gap:12px;margin:0}
+ #screen .round,#screen .dismiss{width:34px;height:34px}
+ #screen .caption{font-size:13px;margin-top:6px;line-height:1.35;min-height:2.7em}
+ #screen .bigscreen{border-width:6px}
+ #counter{font-size:13px}
+}
+@media(max-height:500px) and (max-width:419px){
+ #screen{padding:10px;--gap:5px}
+ #screen .round,#screen .dismiss{width:32px;height:32px}
+ #screen .caption{font-size:12px}
 }
 /* The layout box remains fixed while the two faces rotate around their shared axis. */
 .title-start{white-space:nowrap}

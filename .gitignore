@@ -6,3 +6,5 @@ backup-*/
 .netlify/
 website/pages/
 website/App-Grid-Website.html
+website/dist/
+website/__pycache__/
