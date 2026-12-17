@@ -2,13 +2,15 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Browse the apps on your Flipper Zero’s SD card in **five layouts**. Your pins and five most recent apps come first. Close an app and the grid reopens where you left off.
+Tired of digging through the same old menus to find an app on your Flipper Zero?
+
+**App Grid** puts a fresh spin on how you organize and launch your apps.
 
 [**Live demo**](https://grid.liuu.org/?lang=en) · [**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [MIT](LICENSE)
 
 ## Pick a layout
 
-Hold **Back** to switch layouts without losing your place. App Grid saves your choice.
+Click a preview to try one of the five layouts. Your pinned apps come first, followed by the five you used most recently.
 
 | Preview | Layout |
 | --- | --- |
@@ -17,6 +19,8 @@ Hold **Back** to switch layouts without losing your place. App Grid saves your c
 | <a href="https://grid.liuu.org/?lang=en#list"><img src="docs/list.png" width="192" alt="Four pinned apps listed by name, with Clock highlighted"></a> | **List** · 4 rows<br>Read app names when the icons look alike. |
 | <a href="https://grid.liuu.org/?lang=en#cover"><img src="docs/cover.png" width="192" alt="A large Clock icon with two smaller icons on each side"></a> | **Cover** · One app in focus<br>Flip left or right through oversized icons. |
 | <a href="https://grid.liuu.org/?lang=en#shelf"><img src="docs/shelf.png" width="192" alt="Tools enlarged between the Sub-GHz and USB rows"></a> | **Shelf** · One row per section<br>See nearby folders above and below the active row. |
+
+Hold **Back** to switch layouts. App Grid remembers your choice and returns you to the same spot when you close an app.
 
 ## Install
 

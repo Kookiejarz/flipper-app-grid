@@ -2,13 +2,15 @@
 
 [English](README.md) · **简体中文**
 
-用**五种布局**浏览 Flipper Zero 存储卡上的应用。置顶的应用和最近打开的 5 个应用排在最前面。退出应用后，光标会回到刚才的位置。
+看腻了 Flipper Zero 的默认布局，也不想再一层层翻菜单找应用？
+
+**App Grid 让应用管理焕然一新。**
 
 [**在线体验**](https://grid.liuu.org/?lang=zh) · [**下载 .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [安装](#安装) · [编译](#编译) · [MIT 许可](LICENSE)
 
 ## 选择布局
 
-长按 **Back** 切换布局，光标会停在当前应用上。下次打开 App Grid 时会沿用上次的布局。
+点击预览图，试试这五种布局。置顶应用排在最前面，接着是最近用过的 5 个应用。
 
 | 预览 | 布局 |
 | --- | --- |
@@ -17,6 +19,8 @@
 | <a href="https://grid.liuu.org/?lang=zh#list"><img src="docs/list.png" width="192" alt="按名称列出的四个置顶应用，当前选中时钟"></a> | **List** · 4 行<br>图标旁显示应用名称，方便区分相似的图标。 |
 | <a href="https://grid.liuu.org/?lang=zh#cover"><img src="docs/cover.png" width="192" alt="时钟图标居中放大，左右各有两个小图标"></a> | **Cover** · 居中放大<br>左右翻看应用，选中的图标显示在正中间。 |
 | <a href="https://grid.liuu.org/?lang=zh#shelf"><img src="docs/shelf.png" width="192" alt="Tools 行放大，上下分别是 Sub-GHz 和 USB"></a> | **Shelf** · 每个分区一行<br>放大当前行，同时保留上下相邻的分区。 |
+
+长按 **Back** 切换布局，App Grid 会记住你的选择。退出应用后，光标会回到原来的位置。
 
 ## 安装
 
