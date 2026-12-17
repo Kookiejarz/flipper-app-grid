@@ -4,7 +4,7 @@
 
 Browse the apps on your Flipper Zero’s SD card in **five layouts**. Your pins and five most recent apps come first. Close an app and the grid reopens where you left off.
 
-[**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [Website source](website) · [MIT](LICENSE)
+[**Live demo**](https://grid.liuu.org/?lang=en) · [**Download .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [Install](#install) · [Build](#build) · [MIT](LICENSE)
 
 ## Pick a layout
 
@@ -12,11 +12,11 @@ Hold **Back** to switch layouts without losing your place. App Grid saves your c
 
 | Preview | Layout |
 | --- | --- |
-| <img src="docs/icons.png" width="192" alt="Clock selected in the top row of pinned apps"> | **Icons** · 5 × 2<br>Large icons. Each section starts on a new row. |
-| <img src="docs/small.png" width="192" alt="A compact grid of 36 icons"> | **Compact** · 9 × 4<br>Scan up to 36 icons at once. Folders share rows. |
-| <img src="docs/list.png" width="192" alt="Four pinned apps listed by name, with Clock highlighted"> | **List** · 4 rows<br>Read app names when the icons look alike. |
-| <img src="docs/cover.png" width="192" alt="A large Clock icon with two smaller icons on each side"> | **Cover** · One app in focus<br>Flip left or right through oversized icons. |
-| <img src="docs/shelf.png" width="192" alt="Tools enlarged between the Sub-GHz and USB rows"> | **Shelf** · One row per section<br>See nearby folders above and below the active row. |
+| <a href="https://grid.liuu.org/?lang=en#icons"><img src="docs/icons.png" width="192" alt="Clock selected in the top row of pinned apps"></a> | **Icons** · 5 × 2<br>Large icons. Each section starts on a new row. |
+| <a href="https://grid.liuu.org/?lang=en#compact"><img src="docs/small.png" width="192" alt="A compact grid of 36 icons"></a> | **Compact** · 9 × 4<br>Scan up to 36 icons at once. Folders share rows. |
+| <a href="https://grid.liuu.org/?lang=en#list"><img src="docs/list.png" width="192" alt="Four pinned apps listed by name, with Clock highlighted"></a> | **List** · 4 rows<br>Read app names when the icons look alike. |
+| <a href="https://grid.liuu.org/?lang=en#cover"><img src="docs/cover.png" width="192" alt="A large Clock icon with two smaller icons on each side"></a> | **Cover** · One app in focus<br>Flip left or right through oversized icons. |
+| <a href="https://grid.liuu.org/?lang=en#shelf"><img src="docs/shelf.png" width="192" alt="Tools enlarged between the Sub-GHz and USB rows"></a> | **Shelf** · One row per section<br>See nearby folders above and below the active row. |
 
 ## Install
 

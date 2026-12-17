@@ -1,5 +1,7 @@
 # App Grid for Flipper Zero
 
+[Live demo](https://grid.liuu.org/?lang=en) · [中文预览](https://grid.liuu.org/?lang=zh)
+
 An interactive preview of five launcher layouts on a WebGL model. The initial LCD view of each layout is an original Flipper Zero screen capture. The 37 additional manual screens and 15 automatic cursor states use App Grid’s `grid_draw` function and sample apps. Tap the display to enlarge the preview.
 
 ## Local preview

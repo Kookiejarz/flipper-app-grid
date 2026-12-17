@@ -4,7 +4,7 @@
 
 用**五种布局**浏览 Flipper Zero 存储卡上的应用。置顶的应用和最近打开的 5 个应用排在最前面。退出应用后，光标会回到刚才的位置。
 
-[**下载 .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [安装](#安装) · [编译](#编译) · [网站源码](website) · [MIT 许可](LICENSE)
+[**在线体验**](https://grid.liuu.org/?lang=zh) · [**下载 .fap**](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap) · [安装](#安装) · [编译](#编译) · [MIT 许可](LICENSE)
 
 ## 选择布局
 
@@ -12,11 +12,11 @@
 
 | 预览 | 布局 |
 | --- | --- |
-| <img src="docs/icons.png" width="192" alt="置顶区第一行选中了时钟"> | **Icons** · 5 × 2<br>大图标，每个分区从新的一行开始。 |
-| <img src="docs/small.png" width="192" alt="一屏显示 36 个图标的紧凑网格"> | **Compact** · 9 × 4<br>不同文件夹的图标可以排在同一行，一屏最多显示 36 个。 |
-| <img src="docs/list.png" width="192" alt="按名称列出的四个置顶应用，当前选中时钟"> | **List** · 4 行<br>图标旁显示应用名称，方便区分相似的图标。 |
-| <img src="docs/cover.png" width="192" alt="时钟图标居中放大，左右各有两个小图标"> | **Cover** · 居中放大<br>左右翻看应用，选中的图标显示在正中间。 |
-| <img src="docs/shelf.png" width="192" alt="Tools 行放大，上下分别是 Sub-GHz 和 USB"> | **Shelf** · 每个分区一行<br>放大当前行，同时保留上下相邻的分区。 |
+| <a href="https://grid.liuu.org/?lang=zh#icons"><img src="docs/icons.png" width="192" alt="置顶区第一行选中了时钟"></a> | **Icons** · 5 × 2<br>大图标，每个分区从新的一行开始。 |
+| <a href="https://grid.liuu.org/?lang=zh#compact"><img src="docs/small.png" width="192" alt="一屏显示 36 个图标的紧凑网格"></a> | **Compact** · 9 × 4<br>不同文件夹的图标可以排在同一行，一屏最多显示 36 个。 |
+| <a href="https://grid.liuu.org/?lang=zh#list"><img src="docs/list.png" width="192" alt="按名称列出的四个置顶应用，当前选中时钟"></a> | **List** · 4 行<br>图标旁显示应用名称，方便区分相似的图标。 |
+| <a href="https://grid.liuu.org/?lang=zh#cover"><img src="docs/cover.png" width="192" alt="时钟图标居中放大，左右各有两个小图标"></a> | **Cover** · 居中放大<br>左右翻看应用，选中的图标显示在正中间。 |
+| <a href="https://grid.liuu.org/?lang=zh#shelf"><img src="docs/shelf.png" width="192" alt="Tools 行放大，上下分别是 Sub-GHz 和 USB"></a> | **Shelf** · 每个分区一行<br>放大当前行，同时保留上下相邻的分区。 |
 
 ## 安装
 
