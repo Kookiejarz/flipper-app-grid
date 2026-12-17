@@ -188,17 +188,24 @@
       if(d.offsetWidth)d.animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:210});
     }
   }
-  // GitHub redirects the download independently of this optional metadata lookup.
-  const release=$('#release'), binaryURL=release.href;
+  // GitHub redirects each download on its own; this optional lookup only adds versions.
+  const builds=$$('.build[data-file]').map(a=>({a,url:a.href}));
   let checkingRelease=false;
-  function showRelease(tag='',firmware='',hasBinary=true){
-    release.href=hasBinary?binaryURL:binaryURL.split('/download/')[0];
-    release.querySelector('strong').textContent=hasBinary?
-      (firmware?'Unleashed · '+firmware:'Unleashed'):'GitHub Releases';
-    release.querySelector('[data-i18n="binary"]').hidden=!hasBinary;
-    release.querySelector('[data-i18n="releasePage"]').hidden=hasBinary;
-    release.querySelector('use').setAttribute('href',hasBinary?'#down':'#go');
-    $('#release-tag').textContent=tag?' · '+tag:'';
+  function showRelease(data=null){
+    const assets=data&&!data.draft&&!data.prerelease&&Array.isArray(data.assets)?data.assets:null;
+    for(const {a,url} of builds){
+      const asset=assets?.find(x=>x.name===a.dataset.file&&x.state==='uploaded');
+      const missing=Boolean(assets)&&!asset;
+      a.href=missing?url.split('/download/')[0]:url;
+      a.querySelector('[data-i18n="binary"]').hidden=missing;
+      a.querySelector('.file').hidden=missing;
+      a.querySelector('[data-i18n="releasePage"]').hidden=!missing;
+      a.querySelector('use').setAttribute('href',missing?'#go':'#down');
+      // labels read "Official 1.5.1 · F7 · API 88.2"
+      const version=asset?.label?.split(' · ')[0].split(' ').slice(1).join(' ')||'';
+      a.querySelector('.ver').textContent=version?' · '+version:'';
+      a.querySelector('.tag').textContent=assets&&data.tag_name?' · '+data.tag_name:'';
+    }
   }
   async function refreshRelease(){
     if(checkingRelease||location.protocol==='file:')return;
@@ -207,12 +214,7 @@
       const response=await fetch('https://api.github.com/repos/Kookiejarz/flipper-app-grid/releases/latest',{
         credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4000)
       });
-      if(!response.ok)return showRelease();
-      const data=await response.json();
-      if(data.draft||data.prerelease||!Array.isArray(data.assets))return showRelease();
-      const asset=data.assets.find(a=>a.name==='app_grid.fap'&&a.state==='uploaded');
-      const firmware=asset?.label?.match(/\bunlshd-[\w.-]+/i)?.[0];
-      showRelease(data.tag_name,firmware,Boolean(asset));
+      showRelease(response.ok?await response.json():null);
     }catch{
       showRelease();
     }finally{

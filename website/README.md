@@ -23,7 +23,7 @@ To make an offline HTML file that opens directly in a browser, run `python3 stan
 - Browsing apps suspends autoplay until a layout is selected. The viewer remembers a separate position in each layout. Re-select the active layout to reset its page. Dialogs and hidden tabs suspend playback. Reduced-motion settings start with autoplay off.
 - Swipe horizontally for layouts or vertically for more apps in Icons, Compact, List and Shelf. The wheel, D-pad and keyboard arrows follow the same directions. Cover has one preview. Click the LCD or center button to zoom. Escape closes a dialog.
 - Language follows the browser by default and can be switched at the top of the page. Try `?lang=zh#compact` or `?lang=en#shelf` for a specific initial view.
-- The download panel distinguishes the Unleashed build from instructions for compiling against another firmware SDK. On a real device, hold Back to change layouts.
+- The download panel offers the Official, Momentum and Unleashed builds, and instructions for compiling against another firmware SDK. On a real device, hold Back to change layouts.
 
 The four squares in the App Grid logo hop clockwise once on load. Hover over the logo or activate the home link to replay. The first word of the headline turns once on load and on returning to Icons. Tap, hover over or focus and activate the word to replay. Selecting title text suspends the flip. Both animations respect reduced motion.
 
@@ -31,9 +31,9 @@ The tagline uses Cormorant Garamond Italic. All three typefaces and the four-squ
 
 ## Releases
 
-Attach the Unleashed build as `app_grid.fap` to each stable GitHub release. Include the SDK identifier (for example, `unlshd-092`) in the asset label. The site and both READMEs use GitHub’s `releases/latest/download/app_grid.fap` redirect. Publishing a new latest release needs no site rebuild.
+The Build workflow attaches `app_grid-official.fap`, `app_grid-momentum.fap` and `app_grid-unleashed.fap` to each `v*` tag’s release, and every Monday rebuilds them for the latest release of each firmware. Each asset label names the firmware version, for example `Official 1.5.1 · F7 · API 88.2`. `app_grid.fap` is a copy of the Unleashed build, for links from before 1.5. The site and both READMEs use GitHub’s `releases/latest/download/…` redirects, so a new release needs no site rebuild.
 
-Opening the download panel requests the latest release tag and SDK label from the public GitHub API. If the release has no matching file, the panel links to the release page. If the API is unavailable, the download link still works without a version label. The offline HTML skips the lookup.
+Opening the download panel requests the latest release from the public GitHub API and shows the firmware version from each label. If the release lacks a file, its button links to the release page. If the API is unavailable, the download links still work without version labels. The offline HTML skips the lookup.
 
 ## Assets
 
