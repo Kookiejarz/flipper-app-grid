@@ -24,9 +24,7 @@ App Grid 是一款 Flipper Zero 应用启动器。在 **Compact** 布局下，12
 
 ## 安装
 
-使用 **Unleashed `unlshd-092`** 固件可直接[下载 `app_grid.fap`（v1.4）](https://github.com/Kookiejarz/flipper-app-grid/releases/download/v1.4/app_grid.fap)。其他固件请[用对应的 SDK 编译](#编译)。
-
-在 v1.4 中，Compact 布局显示为 **Small**。
+使用 **Unleashed** 固件可直接[下载最新版 `app_grid.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap)。请在[发布说明](https://github.com/Kookiejarz/flipper-app-grid/releases/latest)中核对适配的固件版本。其他固件请[用对应的 SDK 编译](#编译)。
 
 1. 用 [qFlipper](https://flipperzero.one/update) 或 [Flipper Lab](https://lab.flipper.net) 将 `app_grid.fap` 复制到 `SD/apps/Tools/`。
 2. 在 Flipper 上打开 **Apps → Tools → App Grid**。首次启动时会扫描 SD 卡。

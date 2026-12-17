@@ -24,9 +24,7 @@ If two icons look alike, hold **Back** to switch from Compact to **List** withou
 
 ## Install
 
-For **Unleashed `unlshd-092`**, [download `app_grid.fap` (v1.4)](https://github.com/Kookiejarz/flipper-app-grid/releases/download/v1.4/app_grid.fap). For other firmware, [build with the matching SDK](#build).
-
-In v1.4, the Compact layout is labeled **Small**.
+For **Unleashed**, [download the latest `app_grid.fap`](https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap). Check the [release notes](https://github.com/Kookiejarz/flipper-app-grid/releases/latest) for the supported firmware version. For other firmware, [build with the matching SDK](#build).
 
 1. Use [qFlipper](https://flipperzero.one/update) or [Flipper Lab](https://lab.flipper.net) to copy `app_grid.fap` to `SD/apps/Tools/`.
 2. Open **Apps → Tools → App Grid** on your Flipper. The first launch scans your SD card.
