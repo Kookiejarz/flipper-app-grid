@@ -133,7 +133,13 @@
 <dialog id="download" aria-labelledby="dlTitle">
   <div class="dialog-head"><h2 id="dlTitle" data-i18n="get">Get App Grid</h2><button class="dismiss" data-close aria-label="Close" autofocus><svg><use href="#close"/></svg></button></div>
   <p data-i18n="choose">Choose the build that matches your firmware.</p>
-  <a class="build" href="https://github.com/Kookiejarz/flipper-app-grid/releases/download/v1.4/app_grid.fap"><span><strong>Unleashed · unlshd-092</strong><small data-i18n="binary">Download app_grid.fap · v1.4</small></span><svg><use href="#down"/></svg></a>
+  <a class="build" id="release" href="https://github.com/Kookiejarz/flipper-app-grid/releases/latest/download/app_grid.fap">
+    <span>
+      <strong>Unleashed</strong>
+      <small><span data-i18n="binary">Download app_grid.fap</span><span data-i18n="releasePage" hidden>View latest release</span><span id="release-tag"></span></small>
+    </span>
+    <svg><use href="#down"/></svg>
+  </a>
   <a class="build" id="build-guide" href="https://github.com/Kookiejarz/flipper-app-grid#build" target="_blank" rel="noopener noreferrer"><span><strong data-i18n="other">Official &amp; other firmware</strong><small data-i18n="source">Build with your firmware’s SDK</small></span><svg><use href="#go"/></svg></a>
   <h3 data-i18n="install">Install</h3>
   <p><span data-i18n="instA">Use qFlipper to copy </span><code>app_grid.fap</code><span data-i18n="instB"> to </span><code>SD/apps/Tools/</code><span data-i18n="instC">. Open </span><b>Apps → Tools → App Grid</b><span data-i18n="instD">.</span></p>

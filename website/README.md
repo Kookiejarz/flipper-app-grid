@@ -29,6 +29,12 @@ The four squares in the App Grid logo hop clockwise once on load. Hover over the
 
 The tagline uses Cormorant Garamond Italic. All three typefaces and the four-square site icon are local.
 
+## Releases
+
+Attach the Unleashed build as `app_grid.fap` to each stable GitHub release. Include the SDK identifier (for example, `unlshd-092`) in the asset label. The site and both READMEs use GitHub’s `releases/latest/download/app_grid.fap` redirect. Publishing a new latest release needs no site rebuild.
+
+Opening the download panel requests the latest release tag and SDK label from the public GitHub API. If the release has no matching file, the panel links to the release page. If the API is unavailable, the download link still works without a version label. The offline HTML skips the lookup.
+
 ## Assets
 
 [App Grid](../README.md) is available under the [MIT license](../LICENSE).

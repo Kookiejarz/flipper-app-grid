@@ -188,11 +188,43 @@
       if(d.offsetWidth)d.animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:210});
     }
   }
+  // GitHub redirects the download independently of this optional metadata lookup.
+  const release=$('#release'), binaryURL=release.href;
+  let checkingRelease=false;
+  function showRelease(tag='',firmware='',hasBinary=true){
+    release.href=hasBinary?binaryURL:binaryURL.split('/download/')[0];
+    release.querySelector('strong').textContent=hasBinary?
+      (firmware?'Unleashed · '+firmware:'Unleashed'):'GitHub Releases';
+    release.querySelector('[data-i18n="binary"]').hidden=!hasBinary;
+    release.querySelector('[data-i18n="releasePage"]').hidden=hasBinary;
+    release.querySelector('use').setAttribute('href',hasBinary?'#down':'#go');
+    $('#release-tag').textContent=tag?' · '+tag:'';
+  }
+  async function refreshRelease(){
+    if(checkingRelease||location.protocol==='file:')return;
+    checkingRelease=true;
+    try{
+      const response=await fetch('https://api.github.com/repos/Kookiejarz/flipper-app-grid/releases/latest',{
+        credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4000)
+      });
+      if(!response.ok)return showRelease();
+      const data=await response.json();
+      if(data.draft||data.prerelease||!Array.isArray(data.assets))return showRelease();
+      const asset=data.assets.find(a=>a.name==='app_grid.fap'&&a.state==='uploaded');
+      const firmware=asset?.label?.match(/\bunlshd-[\w.-]+/i)?.[0];
+      showRelease(data.tag_name,firmware,Boolean(asset));
+    }catch{
+      showRelease();
+    }finally{
+      checkingRelease=false;
+    }
+  }
   function open(id){
     wheel=null;
     if(gesture)abort();
     if(id==='screen'){pulse('ok');display.tilt(0,0)}
     const box=document.getElementById(id);
+    if(id==='download')refreshRelease();
     stopClock();
     box.showModal();
     box.scrollTop=0;
