@@ -116,7 +116,7 @@ int main(int argc, char** argv) {
     grid_touch(&grid, find("Clock"));
     grid_layout(&grid);
 
-    static const char* const names[GridLayoutCount] = {"icons", "small", "list", "cover", "shelf"};
+    static const char* const names[GridLayoutCount] = {"icons", "compact", "list", "cover", "shelf"};
     for(int layout = 0; layout < GridLayoutCount; layout++) {
         char name[32];
         check(grid.layout == layout, "layouts come in order");
