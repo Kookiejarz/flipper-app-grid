@@ -54,7 +54,14 @@ static void jump_to(uint16_t item) {
         while(grid.cells[grid.at] != item || grid.at < grid.first[2]) grid.at++;
     }
     grid_layout(&grid);
-    grid.announce = false;
+}
+
+/* the next layout, through the settings page as a person would */
+static void next_layout(void) {
+    check(grid_key(&grid, GridBack, GridLong) == GridNothing && grid.settings, "holding back opens the settings");
+    grid.setting = 0;
+    check(grid_key(&grid, GridRight, GridShort) == GridChanged, "right changes the layout");
+    check(grid_key(&grid, GridOk, GridShort) == GridNothing && !grid.settings, "OK closes the settings");
 }
 
 /* every key from every cell: nothing may crash or lose the highlight, and the
@@ -116,7 +123,13 @@ int main(int argc, char** argv) {
     grid_touch(&grid, find("Clock"));
     grid_layout(&grid);
 
-    static const char* const names[GridLayoutCount] = {"icons", "compact", "list", "cover", "shelf"};
+    static const char* const names[GridLayoutCount] = {
+        "icons", "compact", "list", "cover", "shelf", "flow",
+#if GRID_MORE_LAYOUTS
+        "dock", "ring", "tiles", "pages",
+#endif
+    };
+    printf("%d layouts\n", (int)GridLayoutCount);
     for(int layout = 0; layout < GridLayoutCount; layout++) {
         char name[32];
         check(grid.layout == layout, "layouts come in order");
@@ -137,12 +150,85 @@ int main(int argc, char** argv) {
         jump_to(find("NFC Eink"));
         GridPlace before, after;
         grid_remember(&grid, &before);
-        check(grid_key(&grid, GridBack, GridLong) == GridChanged, "holding back changes the layout");
-        check(grid_key(&grid, GridBack, GridRepeat) == GridNothing && grid.announce, "holding on does no more");
+        next_layout();
         grid_remember(&grid, &after);
         check(!strcmp(before.file, after.file) && !strcmp(before.section, after.section), "same app after the change");
     }
     check(grid.layout == 0, "layouts go round");
+
+    /* every highlight style where it shows */
+    static const char* const marks[GridMarkCount] = {"fill", "outline", "dots", "corners", "lift"};
+    static const uint8_t styled[] = {GridLayoutIcons, GridLayoutSmall, GridLayoutList,
+#if GRID_MORE_LAYOUTS
+        GridLayoutRing, GridLayoutTiles, GridLayoutPages,
+#endif
+    };
+    for(int m = 0; m < GridMarkCount; m++) {
+        for(size_t k = 0; k < sizeof(styled); k++) {
+            char name[48];
+            grid.mark = (uint8_t)m;
+            grid.layout = styled[k];
+            jump_to(find("NFC Eink"));
+            snprintf(name, sizeof(name), "m%d_%s_%s", m, marks[m], names[styled[k]]);
+            snap(name);
+        }
+    }
+    grid.mark = GridMarkFill;
+
+    /* a long name moves along where it does not fit, and starts again */
+    static const uint8_t named[] = {GridLayoutIcons, GridLayoutList, GridLayoutCover, GridLayoutFlow,
+#if GRID_MORE_LAYOUTS
+        GridLayoutDock, GridLayoutTiles,
+#endif
+    };
+    uint16_t long_one = find("LCD and Notifications"); /* as long as a name can be */
+    char kept[GRID_NAME];
+    strcpy(kept, grid.items[long_one].name);
+    strcpy(grid.items[long_one].name, "Weather Station Decoder");
+    for(size_t k = 0; k < sizeof(named); k++) {
+        grid.layout = named[k];
+        jump_to(long_one);
+        static const uint16_t steps[] = {0, 6, 9, 40};
+        for(size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++) {
+            char name[48];
+            grid.scroll = steps[i];
+            snprintf(name, sizeof(name), "n%u_%s_%u", (unsigned)k, names[named[k]], steps[i]);
+            Canvas* c = canvas_sim_get();
+            bool moves = grid_draw(&grid, c);
+            if(!i) printf("%s: a 23-letter name %s\n", names[named[k]], moves ? "moves" : "fits");
+            /* Cover, Flow and Dock have the whole width, enough for any name */
+            bool whole = named[k] == GridLayoutCover || named[k] == GridLayoutFlow;
+#if GRID_MORE_LAYOUTS
+            whole = whole || named[k] == GridLayoutDock;
+#endif
+            check(moves == !whole, "a long name moves where it is cut");
+            snap(name);
+        }
+        grid.scroll = 0;
+    }
+    strcpy(grid.items[long_one].name, kept);
+    grid.layout = GridLayoutCover;
+    jump_to(find("NFC Eink"));
+    check(!grid_draw(&grid, canvas_sim_get()), "a short name stays");
+    grid.layout = GridLayoutIcons;
+    grid_layout(&grid);
+
+    /* the settings page: two rows, both going round either way */
+    check(grid_key(&grid, GridBack, GridLong) == GridNothing && grid.settings, "settings open");
+    snap("s1_settings");
+    check(grid_key(&grid, GridUp, GridShort) == GridNothing && grid.setting == 1, "up from the top goes to the last row");
+    check(grid_key(&grid, GridRight, GridShort) == GridChanged && grid.mark == GridMarkOutline, "the next style");
+    for(int i = 0; i < GridMarkCount - 1; i++) grid_key(&grid, GridRight, GridRepeat);
+    check(grid.mark == GridMarkFill, "styles go round");
+    snap("s2_settings_highlight");
+    check(grid_key(&grid, GridDown, GridShort) == GridNothing && grid.setting == 0, "down from the bottom goes round");
+    check(grid_key(&grid, GridLeft, GridShort) == GridChanged && grid.layout == GridLayoutCount - 1, "layouts go round backwards");
+    grid.setting = 1;
+    check(grid_key(&grid, GridLeft, GridShort) == GridChanged && grid.mark == GridMarkLift, "styles go round backwards");
+    check(grid_key(&grid, GridOk, GridLong) == GridNothing && grid.settings, "a long OK does not close it");
+    check(grid_key(&grid, GridBack, GridShort) == GridNothing && !grid.settings, "back closes it, not the app");
+    grid.mark = GridMarkFill;
+    grid.layout = GridLayoutIcons;
     grid_make_room(&grid, 0);
 
     /* as many apps as there can be, in one folder, and a single one */
@@ -154,7 +240,7 @@ int main(int argc, char** argv) {
         grid_layout(&grid);
         for(int layout = 0; layout < GridLayoutCount; layout++) {
             walk_everything();
-            grid_key(&grid, GridBack, GridLong);
+            next_layout();
         }
         grid_make_room(&grid, 0);
     }

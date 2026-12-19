@@ -4,7 +4,7 @@
 
 **Your apps, beautifully arranged.**
 
-App Grid is a launcher with five distinct layouts for the Flipper Zero’s monochrome screen.
+App Grid is a launcher with six distinct layouts for the Flipper Zero’s monochrome screen.
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=en#icons"><img src="docs/icons.png" width="128" alt="Icons · Clock selected in the 5 × 2 grid" title="Icons"></a>
@@ -12,6 +12,7 @@ App Grid is a launcher with five distinct layouts for the Flipper Zero’s monoc
   <a href="https://grid.liuu.org/?lang=en#list"><img src="docs/list.png" width="128" alt="List · Four app names with Clock highlighted" title="List"></a>
   <a href="https://grid.liuu.org/?lang=en#cover"><img src="docs/cover.png" width="128" alt="Cover · Clock enlarged between neighboring icons" title="Cover"></a>
   <a href="https://grid.liuu.org/?lang=en#shelf"><img src="docs/shelf.png" width="128" alt="Shelf · Tools expanded between Sub-GHz and USB" title="Shelf"></a>
+  <a href="https://grid.liuu.org/?lang=en#flow"><img src="docs/flow.png" width="128" alt="Flow · Clock facing forward, its neighbors turned away" title="Flow"></a>
 </p>
 
 <p align="center">
@@ -44,11 +45,11 @@ Use the **D-pad** to move. **Pinned** holds up to 10 favorites. **Recent** shows
 | Button | Press | Hold |
 | --- | --- | --- |
 | **OK** | Launch the selected app | Pin or unpin it |
-| **Back** | Exit App Grid | Switch to the next layout |
+| **Back** | Exit App Grid | Open the settings |
 
 ### Layouts
 
-App Grid remembers your layout. Click any preview above or a layout name below to try it in your browser.
+Hold **Back** to choose the layout and how the selected app is marked: Filled, Outline, Dots, Corners or Lift. ← and → change a setting, OK or Back closes the page. App Grid remembers both. Click any preview above or a layout name below to try it in your browser, where four more layouts are on the way.
 
 | Layout | What you see | Jump between sections |
 | --- | --- | --- |
@@ -57,6 +58,7 @@ App Grid remembers your layout. Click any preview above or a layout name below t
 | [List](https://grid.liuu.org/?lang=en#list) | Four app names with their icons. | Press ← or → |
 | [Cover](https://grid.liuu.org/?lang=en#cover) | One large icon in the center. Press ← or → to browse. | Press ↑ or ↓ |
 | [Shelf](https://grid.liuu.org/?lang=en#shelf) | One row per section. The selected row expands. | Press ↑ or ↓ |
+| [Flow](https://grid.liuu.org/?lang=en#flow) | The selected app faces you over its reflection. Its neighbors turn away. | Press ↑ or ↓ |
 
 <details>
 <summary>Why is an app missing?</summary>
@@ -97,7 +99,7 @@ The output is `app/dist/app_grid.fap`. To install and run it over USB, connect y
 <details>
 <summary>SDK versions and desktop preview</summary>
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) builds every push against the latest Official, Momentum and Unleashed releases. Version 1.6 compiles with Official 1.5.1 (API 88.2), Momentum `mntm-012` (API 87.1) and Unleashed `unlshd-097` (API 88.30). These checks cover compilation only.
+[`.github/workflows/build.yml`](.github/workflows/build.yml) builds every push against the latest Official, Momentum and Unleashed releases. The release page names the firmware version and API each file was built against. These checks cover compilation only.
 
 If your SDK is in `~/.ufbt`, you can also run `./build_fap.sh` from the repository root.
 

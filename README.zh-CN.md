@@ -4,7 +4,7 @@
 
 **你的应用，排列得恰到好处。**
 
-App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供五种风格各异的布局。
+App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供六种风格各异的布局。
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=zh#icons"><img src="docs/icons.png" width="128" alt="Icons · 5 × 2 大图标网格，当前选中 Clock" title="Icons"></a>
@@ -12,6 +12,7 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供五种
   <a href="https://grid.liuu.org/?lang=zh#list"><img src="docs/list.png" width="128" alt="List · 一屏列出四个应用名，当前选中 Clock" title="List"></a>
   <a href="https://grid.liuu.org/?lang=zh#cover"><img src="docs/cover.png" width="128" alt="Cover · Clock 图标居中放大，两侧显示相邻应用" title="Cover"></a>
   <a href="https://grid.liuu.org/?lang=zh#shelf"><img src="docs/shelf.png" width="128" alt="Shelf · Tools 一行放大，上下两行是 Sub-GHz 和 USB" title="Shelf"></a>
+  <a href="https://grid.liuu.org/?lang=zh#flow"><img src="docs/flow.png" width="128" alt="Flow · 选中的 Clock 正对前方，两侧图标向后翻转" title="Flow"></a>
 </p>
 
 <p align="center">
@@ -44,11 +45,11 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供五种
 | 按键 | 短按 | 长按 |
 | --- | --- | --- |
 | **OK** | 打开选中的应用 | 置顶或取消置顶 |
-| **Back** | 退出 App Grid | 切换到下一种布局 |
+| **Back** | 退出 App Grid | 打开设置 |
 
 ### 布局
 
-App Grid 会记住你选的布局。点击上方的预览图或下表中的布局名称，即可在线体验。
+长按 **Back** 打开设置，选择布局和选中应用的标记样式：Filled、Outline、Dots、Corners 或 Lift。← 和 → 修改当前项，OK 或 Back 关闭设置。App Grid 会记住你的选择。点击上方的预览图或下表中的布局名称，即可在线体验，网页上还能提前看到另外四种布局。
 
 | 布局 | 显示方式 | 切换分区 |
 | --- | --- | --- |
@@ -57,6 +58,7 @@ App Grid 会记住你选的布局。点击上方的预览图或下表中的布�
 | [List](https://grid.liuu.org/?lang=zh#list) | 一屏四行，图标旁显示应用名称。 | 短按 ← 或 → |
 | [Cover](https://grid.liuu.org/?lang=zh#cover) | 选中的图标居中放大，按 ← 或 → 翻看。 | 短按 ↑ 或 ↓ |
 | [Shelf](https://grid.liuu.org/?lang=zh#shelf) | 每个分区占一行，当前行放大显示。 | 短按 ↑ 或 ↓ |
+| [Flow](https://grid.liuu.org/?lang=zh#flow) | 选中的应用正对着你，下方有倒影，两侧向后翻转。 | 短按 ↑ 或 ↓ |
 
 <details>
 <summary>为什么找不到刚装的应用？</summary>
@@ -97,7 +99,7 @@ ufbt
 <details>
 <summary>SDK 版本和桌面预览</summary>
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) 会在每次推送时，针对官方、Momentum 和 Unleashed 的最新正式版编译。v1.6 已通过官方 1.5.1（API 88.2）、Momentum `mntm-012`（API 87.1）和 Unleashed `unlshd-097`（API 88.30）的编译检查。实机兼容性还需在对应固件上验证。
+[`.github/workflows/build.yml`](.github/workflows/build.yml) 会在每次推送时，针对官方、Momentum 和 Unleashed 的最新正式版编译。Release 页面会注明每个文件对应的固件版本和 API。这些检查只覆盖编译，实机兼容性还需在对应固件上验证。
 
 如果 SDK 已安装到 `~/.ufbt`，也可以在仓库根目录运行 `./build_fap.sh`。
 
