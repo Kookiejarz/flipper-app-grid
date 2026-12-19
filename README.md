@@ -4,7 +4,7 @@
 
 **Your apps, beautifully arranged.**
 
-App Grid is a launcher with six distinct layouts for the Flipper Zero’s monochrome screen.
+App Grid is a launcher with multiple layouts for the Flipper Zero’s monochrome screen.
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=en#icons"><img src="docs/icons.png" width="128" alt="Icons · Clock selected in the 5 × 2 grid" title="Icons"></a>
