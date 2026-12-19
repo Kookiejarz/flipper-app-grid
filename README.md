@@ -39,6 +39,18 @@ GitHub Actions builds each file against that firmware’s latest release and reb
 1. Use [qFlipper](https://flipperzero.one/update) or [Flipper Lab](https://lab.flipper.net) to copy the `.fap` to `SD/apps/Tools/`.
 2. Open **Apps → Tools → App Grid** on your Flipper. The first launch scans your SD card.
 
+### Open it in one press
+
+Set App Grid as a desktop shortcut, and pressing ← on the desktop opens it straight away, like a main menu of all your apps:
+
+| Firmware | On the Flipper |
+| --- | --- |
+| Official | **Settings → Desktop → Set Quick Access Apps → Default Mode → Left - Press → [Select App]**, then pick **Tools → App Grid** |
+| Momentum | **Settings → Desktop → Keybinds Setup → Press → Left → External App**, then pick **Tools → App Grid** |
+| Unleashed | **Settings → Desktop → Favorite App - Left Short → [Select App]**, then pick **Tools → App Grid** |
+
+Any other slot works too, such as holding ← or →.
+
 ## Controls
 
 Use the **D-pad** to move. **Pinned** holds up to 10 favorites. **Recent** shows the last five apps you launched from App Grid. Your folders follow.

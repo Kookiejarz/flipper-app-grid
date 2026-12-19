@@ -39,6 +39,18 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种
 1. 用 [qFlipper](https://flipperzero.one/update) 或 [Flipper Lab](https://lab.flipper.net) 将 `.fap` 文件复制到 `SD/apps/Tools/`。
 2. 在 Flipper 上打开 **Apps → Tools → App Grid**。首次启动时会扫描 SD 卡。
 
+### 一键打开
+
+把 App Grid 设为桌面快捷方式后，在桌面按 ← 就能直接打开它，相当于一个装着所有应用的主菜单：
+
+| 固件 | 在 Flipper 上设置 |
+| --- | --- |
+| 官方固件 | **Settings → Desktop → Set Quick Access Apps → Default Mode → Left - Press → [Select App]**，然后选择 **Tools → App Grid** |
+| Momentum | **Settings → Desktop → Keybinds Setup → Press → Left → External App**，然后选择 **Tools → App Grid** |
+| Unleashed | **Settings → Desktop → Favorite App - Left Short → [Select App]**，然后选择 **Tools → App Grid** |
+
+也可以用其他按键，比如长按 ← 或 →。
+
 ## 按键
 
 用方向键移动光标。**Pinned** 最多置顶 10 个应用，**Recent** 显示最近通过 App Grid 启动的 5 个应用，再往下是 SD 卡上的各个应用文件夹。
