@@ -19,6 +19,7 @@ App Grid is a launcher with multiple layouts for the Flipper Zero’s monochrome
   <a href="https://grid.liuu.org/?lang=en#compact"><strong>Try App Grid in your browser</strong></a> ·
   <a href="#install">Install</a> ·
   <a href="#controls">Controls</a> ·
+  <a href="#speed">Speed</a> ·
   <a href="#build">Build</a> ·
   <a href="LICENSE">MIT</a>
 </p>
@@ -84,6 +85,29 @@ Close App Grid, delete only `SD/apps_data/app_grid/index.bin`, then reopen it. L
 The app ships without an icon, so App Grid draws the first letter or digit of its name. The firmware’s settings apps get drawn icons instead. To add one for another app, see [the icon guide](app/icons/README.md): a 10 × 10 black-and-white PNG and one line of code. [Contributions](CONTRIBUTING.md) are welcome.
 
 </details>
+
+## Speed
+
+App Grid 2.0 writes icons straight into the screen on Official and Unleashed, instead of drawing them dot by dot. Compact, the busiest layout, now draws a screen in half the time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/speed-dark.svg">
+  <img src="docs/speed-light.svg" width="720" alt="Time to draw one screen, 1.6 against 2.0: Compact 10.8 to 5.5 ms, Icons 5.3 to 3.8 ms, Shelf 4.9 to 4.1 ms, Cover 3.3 to 2.9 ms, List 6.4 to 5.8 ms">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/saved-dark.svg">
+  <img src="docs/saved-light.svg" width="720" alt="Time saved by 2.0: Compact 49%, Icons 28%, Shelf 15%, Cover 13%, List 9%">
+</picture>
+
+The grid appears from the index saved last time, and App Grid checks the card in the background, reading again only the apps that are new or changed.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/scan-dark.svg">
+  <img src="docs/scan-light.svg" width="720" alt="Scanning with 110 apps: 17 ms to show the grid, 0.12 s to check the card, 1.25 s for the first scan">
+</picture>
+
+Measured on a Flipper Zero running Unleashed, averaged over 40 frames per layout in two runs. The 1.6 bars are 2.0 with the new drawing switched off, so they draw icons as 1.6 did. Momentum draws icons dot by dot, because its SDK does not expose the screen. [`tools/speed_charts.py`](tools/speed_charts.py) holds the numbers and draws these charts.
 
 ## Build
 

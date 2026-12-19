@@ -19,6 +19,7 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种
   <a href="https://grid.liuu.org/?lang=zh"><strong>在线体验</strong></a> ·
   <a href="#安装">安装</a> ·
   <a href="#按键">按键</a> ·
+  <a href="#速度">速度</a> ·
   <a href="#编译">编译</a> ·
   <a href="LICENSE">MIT 许可</a>
 </p>
@@ -84,6 +85,29 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种
 这个应用本身没有图标，App Grid 就用它名称的首个字母或数字画一个。固件自带的设置应用则配有手绘图标。想给其他应用补图标，请看[图标规范](app/icons/README.md)：一张 10 × 10 的黑白 PNG，加一行代码即可。欢迎[参与贡献](CONTRIBUTING.md)。
 
 </details>
+
+## 速度
+
+在官方固件和 Unleashed 上，App Grid 2.0 直接把图标写进屏幕缓冲区，不再逐点绘制。最繁忙的 Compact 布局绘制一屏的时间减少了一半。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/speed-zh-dark.svg">
+  <img src="docs/speed-zh-light.svg" width="720" alt="绘制一屏所需时间，1.6 对比 2.0：Compact 10.8 毫秒降到 5.5 毫秒，Icons 5.3 降到 3.8，Shelf 4.9 降到 4.1，Cover 3.3 降到 2.9，List 6.4 降到 5.8">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/saved-zh-dark.svg">
+  <img src="docs/saved-zh-light.svg" width="720" alt="2.0 节省的绘制时间：Compact 49%，Icons 28%，Shelf 15%，Cover 13%，List 9%">
+</picture>
+
+打开时，App Grid 直接用上次保存的索引显示网格，同时在后台检查 SD 卡，只重新读取新增或改动过的应用。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/scan-zh-dark.svg">
+  <img src="docs/scan-zh-light.svg" width="720" alt="SD 卡上有 110 个应用时：显示网格 17 毫秒，检查 SD 卡 0.12 秒，首次扫描 1.25 秒">
+</picture>
+
+以上数据在运行 Unleashed 的 Flipper Zero 上测得，每种布局绘制 40 帧取平均，共测两轮。1.6 一栏是关闭新绘制方式后的 2.0，绘制图标的方式与 1.6 相同。Momentum 的 SDK 不开放屏幕缓冲区，因此仍逐点绘制图标。数据和绘图脚本见 [`tools/speed_charts.py`](tools/speed_charts.py)。
 
 ## 编译
 
