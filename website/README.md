@@ -2,7 +2,7 @@
 
 [Live demo](https://grid.liuu.org/?lang=en) · [中文预览](https://grid.liuu.org/?lang=zh)
 
-An interactive preview of five launcher layouts on a WebGL model. The initial LCD view of each layout is an original Flipper Zero screen capture. The 37 additional manual screens and 15 automatic cursor states use App Grid’s `grid_draw` function and sample apps. Tap the display to enlarge the preview.
+An interactive preview of ten launcher layouts on a WebGL model. The initial LCD view of Icons, Compact, List, Cover and Shelf is an original Flipper Zero screen capture; Flow, Dock, Ring, Tiles and Pages open on a screen drawn by App Grid’s `grid_draw`. The 97 additional manual screens and 30 automatic cursor states use the same function and sample apps. Tap the display to enlarge the preview.
 
 ## Local preview
 
@@ -19,9 +19,9 @@ To make an offline HTML file that opens directly in a browser, run `python3 stan
 
 ## Interaction
 
-- The preview cycles through Icons, Compact, List, Cover and Shelf every 2.8 seconds. Each layout demonstrates three short button presses. Adjust `interval` and `stepTimes` in `public/main.js` to change the timing. Press P to pause or resume.
+- The preview cycles through all ten layouts, one every 2.8 seconds. Each layout demonstrates three short button presses. Adjust `interval` and `stepTimes` in `public/main.js` to change the timing. Press P to pause or resume.
 - Browsing apps suspends autoplay until a layout is selected. The viewer remembers a separate position in each layout. Re-select the active layout to reset its page. Dialogs and hidden tabs suspend playback. Reduced-motion settings start with autoplay off.
-- Swipe horizontally for layouts or vertically for more apps in Icons, Compact, List and Shelf. The wheel, D-pad and keyboard arrows follow the same directions. Cover has one preview. Click the LCD or center button to zoom. Escape closes a dialog.
+- Swipe horizontally for layouts or vertically for more apps in every layout but Cover. The wheel, D-pad and keyboard arrows follow the same directions. Cover has one preview. Click the LCD or center button to zoom. Escape closes a dialog.
 - Language follows the browser by default and can be switched at the top of the page. Try `?lang=zh#compact` or `?lang=en#shelf` for a specific initial view.
 - The download panel offers the Official, Momentum and Unleashed builds, and instructions for compiling against another firmware SDK. On a real device, hold Back to change layouts.
 
@@ -43,4 +43,4 @@ See [credits.txt](public/assets/credits.txt) for the app, font and model notices
 
 ## Optional LCD regeneration
 
-The site ships with all pages. To regenerate extra/pages.mjs output, use the App Grid simulator as described in the app repository, with libpng available. Compile extra/render-pages.c in place of sim/main.c, without a second grid.c translation unit since the demo includes it directly. Include the app, sim, u8g2 and canvas simulator headers and link the usual simulator objects plus libpng. In a working folder with an empty pages/ directory and the five captured ss0.png through ss4.png files in public/assets/, run the resulting executable and then run `node extra/pages.mjs`. The script writes `public/assets/pages.js`. The capture files ss0.png through ss4.png remain unchanged.
+The site ships with all pages. To regenerate extra/pages.mjs output, use the App Grid simulator as described in the app repository, with libpng available. Compile extra/render-pages.c with `-DGRID_MORE_LAYOUTS=1` in place of sim/main.c, without a second grid.c translation unit since the demo includes it directly. Include the app, sim, u8g2 and canvas simulator headers and link the usual simulator objects plus libpng. In a working folder with an empty pages/ directory and the five captured ss0.png through ss4.png files in public/assets/, run the resulting executable and then run `node extra/pages.mjs`. The script writes `public/assets/pages.js`. Copy `pages/start-5.png` through `pages/start-9.png` to `public/assets/ss5.png` through `ss9.png`. The capture files ss0.png through ss4.png remain unchanged.

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 const files=fs.readdirSync('pages').filter(x=>/^\d-\d\d\.png$/.test(x)).sort();
-const rows=[[],[],[],[],[]];
+const layouts=10;
+const rows=Array.from({length:layouts},()=>[]);
 const seen=new Set();
 for(const f of files){
   const bytes=fs.readFileSync('pages/'+f);
@@ -11,7 +12,7 @@ for(const f of files){
   rows[Number(f[0])].push('data:image/png;base64,'+bytes.toString('base64'));
 }
 if(!rows.every((row,i)=>i===3?!row.length:row.length>=2))throw Error('Missing pages');
-const steps=Array.from({length:5},(_,mode)=>[1,2,3].map(n=>{
+const steps=Array.from({length:layouts},(_,mode)=>[1,2,3].map(n=>{
  const name='pages/auto-'+mode+'-0'+n+'.png';
  return 'data:image/png;base64,'+fs.readFileSync(name).toString('base64');
 }));

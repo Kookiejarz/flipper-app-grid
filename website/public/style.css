@@ -24,7 +24,7 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .lang svg{width:17px;height:17px}
 .primary{border-radius:99px;color:white;background:var(--ink);padding:0 21px;min-height:45px;gap:10px;transition:background .18s,transform .18s}
 .primary svg{width:17px;height:17px;stroke-width:2.1}
-.primary:active,.round:active,.modes button:active{transform:scale(.94)}
+.primary:active,.round:active{transform:scale(.94)}
 main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;padding:12px 0 20px}
 .intro{text-align:center;padding:0 18px;position:relative;z-index:1}
 h1{font-size:clamp(44px,min(5.35vw,8.7svh),92px);line-height:1.015;letter-spacing:-.053em;font-weight:600}
@@ -52,6 +52,15 @@ h1 em{color:var(--orange);white-space:nowrap;font-family:Pixel,monospace;font-st
 .lcd:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(114deg,#ffe59818,#ff771610 46%,#bc410a14),linear-gradient(20deg,#ffbb3807,transparent 40%);box-shadow:inset 1px 2px 5px #75320359,inset -1px -1px 2px #7d2f0052}
 .track{width:100%;display:block;aspect-ratio:2;overflow:hidden;position:relative}
 .track img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated;-webkit-user-drag:none;pointer-events:none;backface-visibility:hidden}
+.lcd.flying,.lcd.flying .track{overflow:visible}
+.lcd.flying .track img{border-radius:3.5%/7%;box-shadow:0 0 0 1px #c25a0a33,0 6px 16px #5a28041f}
+/* The same box as the screen's pixels, so particles share their grid. */
+.sparks{position:absolute;left:43.95455%;top:43.0944%;width:28.35%;height:27.2596%;transform:translate(-50%,-50%);pointer-events:none}
+/* Particles animate left, top and size, which the browser paints into the one .sparks layer. With
+   transforms each would get a compositor layer of its own, and a few hundred of them crowd out the
+   flying screens, which then show blank for a moment. */
+.sparks{isolation:isolate}
+.sparks i{position:absolute;display:block;background:#fe8a2c}
 .part{border-radius:50%;width:6.8%;aspect-ratio:1;transition:background .15s,box-shadow .15s}
 .part:enabled:active{background:#79370719;box-shadow:inset 0 3px 9px #84300955}
 .part.up,.part.down,.part.ok{left:73.045%}.part.left,.part.right,.part.ok{top:43.0944%}
@@ -64,15 +73,12 @@ h1 em{color:var(--orange);white-space:nowrap;font-family:Pixel,monospace;font-st
 .stage .prev{right:calc(50% + var(--unit) * .513)}
 .stage .next{left:calc(50% + var(--unit) * .513)}
 .chooser{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;gap:clamp(13px,1.9svh,24px)}
-.layout-tools{display:flex;align-items:center;justify-content:center;gap:14px}
+.layout-name{display:flex;align-items:center;justify-content:center;gap:.42em;min-height:clamp(42px,5.3svh,53px);margin:0;font-size:clamp(19px,1.45vw,24px);font-weight:600;letter-spacing:-.025em;color:var(--ink);white-space:nowrap}
+.layout-name svg{width:.9em;height:.9em;color:#fe8a2c;stroke-width:2.1;flex:none}
+.layout-name span{display:block}
 
-.modes{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px;background:#eaeae6;border-radius:99px;position:relative}
-.modes button{display:flex;align-items:center;justify-content:center;gap:.59em;min-width:clamp(112px,8.3vw,140px);height:clamp(42px,5.3svh,53px);border-radius:99px;font-size:clamp(15px,1.12vw,19px);font-weight:570;letter-spacing:-.019em;color:#62635f;transition:color .16s,background .2s,transform .18s;position:relative}
-.modes svg{width:1.1em;height:1.1em}
 #zoomTitle{display:flex;align-items:center;gap:.32em}
 #zoomTitle svg{width:.82em;height:.82em;color:#fe8a2c;stroke-width:2.1}
-.modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.modes button[aria-pressed="true"] svg{color:#fe8a2c}
 .caption{color:var(--secondary);font-size:clamp(15px,1.12vw,18px);letter-spacing:-.016em;text-align:center;line-height:1.5;padding:0 20px}
 .caption span{display:block}
 footer{height:var(--base);font-size:14px;font-weight:500;letter-spacing:-.012em;color:#5a5b58;padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -131,7 +137,6 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
  .primary:hover{background:#383933;transform:translateY(-1px)}
  .round:hover,.dismiss:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
  .footlink:hover,.text-link:hover,.credits a:hover,.catalog:hover{color:#ce5500}
- .modes button[aria-pressed=false]:hover{color:#141512;background:#f7f7f299}
  .part:enabled:hover{background:#fff3}
  .build:hover{background:#e7e7df}
 }
@@ -170,14 +175,10 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
  .stage .dots{inset:-27% 0;background-size:14px 14px}
  .shade{filter:blur(calc(var(--unit)*.021));top:80%}
  .chooser{gap:18px}
- .layout-tools{width:min(92%,468px)}
- .modes{flex:1;min-width:0;padding:4px;gap:0;border-radius:22px}
- .modes button{min-width:0;height:64px;flex:1;flex-direction:column;gap:5px;font-size:13px;border-radius:18px}
- .modes svg{width:20px;height:20px}
+ .layout-name{font-size:20px;min-height:34px}
  .caption{font-size:14.5px;min-height:3em;max-width:390px;text-wrap:balance;line-height:1.5}
  footer{font-size:13px;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:44px 32px;row-gap:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
  .byline{position:static;transform:none;grid-column:1/-1;grid-row:2;justify-self:center;font-size:clamp(11px,3vw,12px);gap:.55em}
- .modes button[data-layout="1"]{flex:1.23}
  footer .footlink:first-child{justify-self:start}
  footer .footlink:last-child{justify-self:end}
  .footlink{gap:6px}.footlink svg{width:17px;height:17px}
@@ -187,8 +188,6 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
 }
 @media(max-width:365px){
  .primary svg{display:none}.actions{gap:12px}.brand{font-size:19px}
- .layout-tools{width:94%}
- .modes button{font-size:12px;height:56px}
  .brand-mark{width:25px;height:25px}
  .primary{font-size:13px;padding:0 12px;min-height:35px}
 }
@@ -197,7 +196,6 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
  main{padding:4px 0;gap:6px}
  .chooser{gap:10px}
  .intro .tagline{margin-top:8px}
- .modes button{height:54px}
  footer{row-gap:1px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
 }
 @media(max-width:700px) and (max-height:610px){
@@ -210,7 +208,7 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
  :root{--bar:64px;--base:50px;--unit:min(73vw,max(492px,calc(164svh - 360px)),735px)}
  h1{font-size:clamp(36px,6.7svh,45px)} .intro .tagline{margin-top:5px;font-size:23px}
  .chooser{gap:9px;margin:0}main{padding:4px 0}.stage{margin:0}
- .modes button{height:39px;min-width:110px}
+ .layout-name{min-height:34px;font-size:19px}
 }
 /* One compact row for the title and one for the caption on short landscape screens. */
 @media(min-width:540px) and (max-height:480px){
@@ -228,22 +226,17 @@ code{font:500 14px ui-monospace,monospace;color:var(--ink)}
  .stage{margin-block:-6px -8px}
  .stage .round{display:grid;width:40px}
  .chooser{gap:0}
- .layout-tools{width:min(94%,540px);gap:10px}
+ .layout-name{min-height:30px;font-size:17px}
 
- .modes{width:auto;flex:1;gap:1px;padding:4px}
- .modes button{flex:1;min-width:0;height:35px;flex-direction:row;font-size:13.5px}
- .modes svg{width:16px;height:16px}
  .chooser .caption{font-size:13px;line-height:1.3;width:calc(100% - 290px);height:44px;display:grid;place-items:center;padding:0;max-width:none}
  footer{font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:44px 30px;margin-top:-44px;pointer-events:none;padding-bottom:4px;height:auto}
  footer .footlink:first-child{justify-self:start}
  footer .footlink:last-child{justify-self:end}
  .byline{position:static;transform:none;grid-column:1/-1;grid-row:2;justify-self:center;pointer-events:auto;font-size:11.5px}
- .modes button[data-layout="1"]{flex:1.25}
  .footlink{gap:4px;pointer-events:auto}.footlink svg{width:15px;height:15px}
 }
 @media(min-width:540px) and (max-width:639px) and (max-height:480px){
  .intro{display:none}
- .modes button{gap:4px}
 }
 /* Short windows keep both paging controls in the title row. */
 @media(max-height:500px) and (min-width:420px){

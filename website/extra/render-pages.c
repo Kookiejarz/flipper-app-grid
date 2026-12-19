@@ -7,6 +7,11 @@
 
 #include "grid.c"
 #include "canvas_sim.h"
+#if !GRID_MORE_LAYOUTS
+#error "The site shows layouts 2.0 does not ship: build with -DGRID_MORE_LAYOUTS=1"
+#endif
+/* the layouts on the site, Icons to Pages */
+#define SITE_LAYOUTS (GridLayoutPages + 1)
 #include "preview_items.h"
 
 static Grid g;
@@ -39,6 +44,15 @@ static unsigned example(unsigned index){
     g.items[id].group=folder;
     return id;
 }
+/* The three short presses each layout's autoplay shows: r for right, d for down. */
+static const char demo_keys[SITE_LAYOUTS][4]={
+    [GridLayoutIcons]="ddr",[GridLayoutSmall]="ddr",[GridLayoutList]="ddd",[GridLayoutCover]="rdr",
+    [GridLayoutShelf]="rdd",[GridLayoutFlow]="rrr",[GridLayoutDock]="rrr",[GridLayoutRing]="rrr",
+    [GridLayoutTiles]="rdr",[GridLayoutPages]="rdd"};
+/* Layouts that go across a folder's apps, a step at a time */
+static bool strip(unsigned mode){
+    return mode==GridLayoutCover||mode==GridLayoutShelf||mode==GridLayoutFlow||mode==GridLayoutDock||mode==GridLayoutRing;
+}
 static void group(const char* label){
     folder=g.group_count++;
     snprintf(g.groups[folder],sizeof(g.groups[folder]),"%s",label);
@@ -59,7 +73,8 @@ static void frame(unsigned n, unsigned top, unsigned focus) {
     png_image png={0};
     png.version=PNG_IMAGE_VERSION;png.width=W;png.height=H;png.format=PNG_FORMAT_RGB;
     char path[90];
-    if(n>=100)snprintf(path,sizeof(path),"pages/auto-%u-%02u.png",g.layout,n-100);
+    if(n>=200)snprintf(path,sizeof(path),"pages/start-%u.png",g.layout);
+    else if(n>=100)snprintf(path,sizeof(path),"pages/auto-%u-%02u.png",g.layout,n-100);
     else snprintf(path,sizeof(path),"pages/%u-%02u.png",g.layout,n);
     assert(png_image_write_to_file(&png,path,0,rgb,0,NULL));
     printf("%u %02u %s / %s\n",g.layout,n,section_name(&g,section_of(&g,focus)),grid_selected(&g)->name);
@@ -129,14 +144,15 @@ int main(void){
     group("iButton");
     example(48);example(49);example(50);
     grid_touch(&g,ir);grid_touch(&g,weather);grid_touch(&g,signal);grid_touch(&g,snake);grid_touch(&g,clock);
-    for(int mode=0;mode<GridLayoutCount;mode++){
+    for(int mode=0;mode<SITE_LAYOUTS;mode++){
         g.layout=mode;
         g.cell_count=0;
         grid_layout(&g);
         /* Real short presses and scrolling with the demo collection. The first
            capture for each layout is supplied by the device. */
-        g.at=mode==GridLayoutList?1:g.first[tools]+((mode==GridLayoutCover||mode==GridLayoutShelf)?3:0);
-        g.top=mode==GridLayoutIcons?row_of(&g,g.at):mode==GridLayoutSmall?row_of(&g,g.at)-2:0;
+        g.at=mode==GridLayoutList?1:g.first[tools]+(strip(mode)?3:0);
+        g.top=mode==GridLayoutIcons||mode==GridLayoutTiles||mode==GridLayoutPages?row_of(&g,g.at):
+            mode==GridLayoutSmall?row_of(&g,g.at)-2:0;
         grid_layout(&g);
         GridItem saved[100];
         memcpy(saved,g.items,g.count*sizeof(GridItem));
@@ -166,28 +182,33 @@ int main(void){
             for(int i=0;i<11;i++)read_cell(&g.items[g.cells[g.first[tools]+i]],1+13*((25+i)%9),15+12*((25+i)/9),i==0);
         }
         unsigned start_top=g.top, start_cell=g.at;
+        /* The five layouts after Shelf have no device capture: draw their first screen too. */
+        if(mode>GridLayoutShelf)frame(200,g.top,g.at);
         for(unsigned i=1;i<=3;i++){
-            GridKey key=GridDown;
-            if((mode==GridLayoutCover && i!=2)||(mode==GridLayoutShelf && i==1)||
-               ((mode==GridLayoutSmall||mode==GridLayoutIcons)&&i==3))key=GridRight;
+            GridKey key=demo_keys[mode][i-1]=='r'?GridRight:GridDown;
             assert(grid_key(&g,key,GridShort)==GridNothing);
             frame(100+i,g.top,g.at);
         }
         assert(g.at!=start_cell);
-        if(mode!=GridLayoutShelf&&mode!=GridLayoutCover)assert(g.top!=start_top);
+        if(mode==GridLayoutIcons||mode==GridLayoutSmall||mode==GridLayoutList)assert(g.top!=start_top);
         if(mode==GridLayoutSmall)g.count-=5;
         memcpy(g.items,saved,g.count*sizeof(GridItem));
         g.cell_count=0;grid_layout(&g);
         assert(!memcmp(g.cells,savedCells,g.cell_count*sizeof(uint16_t)));
         unsigned n=0;
         if(mode==GridLayoutCover)continue;
-        if(mode==GridLayoutShelf){
+        if(strip(mode)||mode==GridLayoutPages){
+            /* One screen per folder after Tools. Shelf and Pages start each at its first app; the
+               others put it two in, so that it has neighbours on both sides. */
             /* The real screen opens on Tools, with Sub-GHz above and USB below. */
             for(int k=1;k<section_count(&g);k++){
                 unsigned section=(tools+k)%section_count(&g);
-                frame(++n,0,g.first[section]);
+                unsigned size=section_size(&g,section);
+                if(!size)continue;
+                unsigned in=mode==GridLayoutShelf||mode==GridLayoutPages?0:(size>2?2:size-1);
+                frame(++n,mode==GridLayoutPages?row_of(&g,g.first[section]):0,g.first[section]+in);
             }
-        }else if(mode==GridLayoutIcons){
+        }else if(mode==GridLayoutIcons||mode==GridLayoutTiles){
             unsigned first=row_of(&g,g.first[tools]);
             for(unsigned r=first+2;r<row_count(&g);r+=2)frame(++n,r,row_at(&g,r).first);
             for(unsigned r=0;r<first;r+=2)frame(++n,r,row_at(&g,r).first);

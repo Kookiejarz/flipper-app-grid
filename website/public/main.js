@@ -2,7 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
-  const {captions,localize,names,sources,initial}=window.appGridText;
+  const {captions,localize,names,icons,sources,initial}=window.appGridText;
   // Page zero uses the device capture. Subsequent pages come from grid_draw().
   const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]].map((url,j)=>{
     const img=new Image(512,256);
@@ -62,7 +62,7 @@
   document.fonts.ready.then(()=>setTimeout(playFlip,290));
   const idx=n=>(n+names.length)%names.length;
   let current=initial, lang=document.documentElement.lang.slice(0,2), gesture=null, limit=0, pulseTimer;
-  const controls=$$('[data-layout]');
+  const label=$('#layoutName'), lcd=$('.lcd'), sparks=$('.sparks');
   const tracks=$$('.track');
   // These are actual grid_key() steps, drawn by the app's C renderer.
   const demo=window.appGridDemo.map((rows,i)=>rows.map(src=>{
@@ -70,7 +70,8 @@
     img.alt=names[i]+' · App Grid';img.draggable=false;img.src=src;
     return img;
   }));
-  const keys=['ddr','ddr','ddd','rdr','rdd'];
+  // The parts each layout's autoplay presses, as extra/render-pages.c pressed them.
+  const keys=['ddr','ddr','ddd','rdr','rdd','rrr','rrr','rrr','rdr','rdd'];
   const interval=2800;
   const stepTimes=[740,1380,2020];
   let steps=[],frame=null;
@@ -121,13 +122,72 @@
     schedule();
   }));
 
+  // A new layout flies in along the device from the edge of the page, and
+  // the old one flies out the other way. Distances are in screen widths.
+  function flight(track,dir){
+    const box=track.getBoundingClientRect(), page=stage.getBoundingClientRect();
+    const scale=box.width/track.offsetWidth||1, width=track.offsetWidth*scale;
+    const right=(page.right-box.left)/width+.08, left=(box.right-page.left)/width+.08;
+    return dir>0?{from:right*100,to:-left*100}:{from:-left*100,to:right*100};
+  }
+  // While screens fly, pixels the size of the LCD's own are left in the
+  // strip their back edge has just crossed, more of them the faster they go.
+  // Each one is pulled a little way after the screen and fades: a tail only.
+  const shades=['#fe8a2c','#fe8a2c','#ff9f4a','#ffb25e','#e8731a','#c95c0c'];
+  let sparkRun=0;
+  function trail(cards,width,height){
+    const run=++sparkRun, px=width/128, last=new Map(), start=performance.now();
+    const snap=v=>Math.round(v/px)*px;
+    const emit=(x,y,dx)=>{
+      if(sparks.childElementCount>140)return;
+      const dot=document.createElement('i'), size=px*(1+Math.floor(Math.random()*2.4));
+      dot.style.width=dot.style.height=size+'px';
+      dot.style.background=shades[Math.floor(Math.random()*shades.length)];
+      sparks.appendChild(dot);
+      const x1=x+dx*(1.2+Math.random()*2.2), y1=y+(Math.random()-.5)*px*2;
+      const end=Math.max(px,snap(size*.4));
+      const frames=[{left:snap(x)+'px',top:snap(y)+'px',width:size+'px',height:size+'px',opacity:1},
+        {left:snap(x1)+'px',top:snap(y1)+'px',width:end+'px',height:end+'px',opacity:0}];
+      dot.animate(frames,{duration:240+Math.random()*240,easing:'steps(5,end)'}).onfinish=()=>dot.remove();
+    };
+    const tick=()=>{
+      if(run!==sparkRun)return;
+      for(const card of cards){
+        if(!card.isConnected)continue;
+        const x=new DOMMatrixReadOnly(getComputedStyle(card).transform).m41;
+        const before=last.get(card);last.set(card,x);
+        if(before===undefined)continue;
+        const dx=x-before;
+        if(Math.abs(dx)<px*1.5)continue;
+        // The back edge, now and a frame ago: the strip between is the wake.
+        const edge=dx<0?x+width:x, wake=-dx;
+        const count=Math.min(6,Math.floor(Math.abs(dx)/(px*6))+1);
+        for(let k=0;k<count;k++)emit(edge+wake*Math.random(),Math.random()*height,dx);
+      }
+      if(performance.now()-start<760)requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   function paint(index, dir=0, amount=0, axis='X', previous=null) {
     const slide=p=>'translate'+axis+'('+p+'%)';
+    lcd.classList.remove('flying');sparkRun++;
     for(const track of tracks){
       track.getAnimations({subtree:true}).forEach(a=>a.cancel());
       const img=visibleImage().cloneNode();
       track.replaceChildren(img);
       if(!dir||reduced.matches||(track.closest('dialog')&&!zoom.open))continue;
+      if(axis==='X'&&!amount&&track.closest('.lcd')){
+        const old=previous.cloneNode(),{from,to}=flight(track,dir);
+        old.setAttribute('aria-hidden','true');
+        track.appendChild(old);
+        lcd.classList.add('flying');
+        const time={duration:620,easing:'cubic-bezier(.32,.72,.2,1)',fill:'both'};
+        const enter=img.animate([{transform:slide(from)},{transform:slide(0)}],time);
+        old.animate([{transform:slide(0)},{transform:slide(to)}],time);
+        trail([img,old],track.offsetWidth,track.offsetHeight);
+        enter.onfinish=()=>{if(!old.isConnected)return;old.remove();enter.cancel();lcd.classList.remove('flying')};
+        continue;
+      }
       const old=previous.cloneNode();
       old.setAttribute('aria-hidden','true');
       track.appendChild(old);
@@ -139,10 +199,12 @@
     }
   }
   function sync(){
-    controls.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===current)));
-    $('#zoomTitle span').textContent=names[current];
-    $('#zoomTitle use').setAttribute('href',$(`[data-layout="${current}"] use`).getAttribute('href'));
-    $('#counter').textContent='0'+(current+1)+' / 05';
+    for(const title of [label,$('#zoomTitle')]){
+      title.querySelector('span').textContent=names[current];
+      title.querySelector('use').setAttribute('href',icons[current]);
+    }
+    const two=n=>String(n).padStart(2,'0');
+    $('#counter').textContent=two(current+1)+' / '+two(names.length);
     const count=gallery[current].length;
     const page=pages[current]+1;
     const more=count>1;
@@ -185,8 +247,12 @@
     paint(current,direction||current-old,offset,axis,prev);
     if(part==='auto')demoPress('back');else pulse(part||(direction<0?'l':'r'));
     sync();schedule();
-    if(!vertical&&!reduced.matches)for(const d of $$('[data-desc]')){
-      if(d.offsetWidth)d.animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:210});
+    if(!vertical&&!reduced.matches){
+      for(const d of $$('[data-desc]')){
+        if(d.offsetWidth)d.animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:210});
+      }
+      const s=Math.sign(direction||current-old);
+      label.animate([{opacity:0,transform:'translateX('+s*14+'px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});
     }
   }
   // GitHub redirects each download on its own; this optional lookup only adds versions.
@@ -233,7 +299,6 @@
     box.scrollTop=0;
     if(!reduced.matches)box.animate([{opacity:0,transform:'translateY(8px) scale(.988)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
   }
-  controls.forEach((btn,i)=>btn.addEventListener('click',()=>go(i,i-current)));
   $$('[data-row]').forEach(btn=>btn.addEventListener('click',()=>go(current,Number(btn.dataset.row),0,null,'Y')));
   $$('[data-step]').forEach(btn=>btn.addEventListener('click',()=>{
     const d=Number(btn.dataset.step);go(current+d,d,0,btn.dataset.part);
@@ -261,13 +326,12 @@
     if(e.key==='ArrowLeft'||e.key==='ArrowUp')d=-1;
     if(e.key==='ArrowRight'||e.key==='ArrowDown')d=1;
     if(e.key==='Home')d=-current;
-    if(e.key==='End')d=4-current;
+    if(e.key==='End')d=names.length-1-current;
     if(d){
       e.preventDefault();
       if(e.repeat&&performance.now()-limit<130)return;
       limit=performance.now();
       go(current+d,d,0,null,vertical?'Y':'X');
-      if(!vertical&&e.target.matches('[data-layout]'))controls[current].focus({preventScroll:true});
     }
     if(e.code==='Space'&&!e.target.closest('button,a')&&!e.repeat){
       e.preventDefault();if(zoom.open)zoom.close();else open('screen');
