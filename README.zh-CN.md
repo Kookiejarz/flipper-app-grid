@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-**你的应用，排列得恰到好处。**
+**你的Flipper，焕然一新。**
 
 App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种风格各异的布局。
 
