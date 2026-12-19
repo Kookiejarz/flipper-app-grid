@@ -76,6 +76,9 @@ h1 em{color:var(--orange);white-space:nowrap;font-family:Pixel,monospace;font-st
 .layout-name{display:flex;align-items:center;justify-content:center;gap:.42em;min-height:clamp(42px,5.3svh,53px);margin:0;font-size:clamp(19px,1.45vw,24px);font-weight:600;letter-spacing:-.025em;color:var(--ink);white-space:nowrap}
 .layout-name svg{width:.9em;height:.9em;color:#fe8a2c;stroke-width:2.1;flex:none}
 .layout-name span{display:block}
+/* layouts on the site that the app does not ship yet */
+.layout-name .testing{font-size:.56em;font-weight:600;letter-spacing:.01em;color:#b4560c;background:#fe8a2c24;border-radius:99px;padding:.28em .7em;margin-left:.15em}
+.layout-name .testing[hidden]{display:none}
 
 #zoomTitle{display:flex;align-items:center;gap:.32em}
 #zoomTitle svg{width:.82em;height:.82em;color:#fe8a2c;stroke-width:2.1}

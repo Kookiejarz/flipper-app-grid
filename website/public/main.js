@@ -2,7 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
-  const {captions,localize,names,icons,sources,initial}=window.appGridText;
+  const {captions,localize,names,icons,released,sources,initial}=window.appGridText;
   // Page zero uses the device capture. Subsequent pages come from grid_draw().
   const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]].map((url,j)=>{
     const img=new Image(512,256);
@@ -203,6 +203,7 @@
       title.querySelector('span').textContent=names[current];
       title.querySelector('use').setAttribute('href',icons[current]);
     }
+    label.querySelector('.testing').hidden=current<released;
     const two=n=>String(n).padStart(2,'0');
     $('#counter').textContent=two(current+1)+' / '+two(names.length);
     const count=gallery[current].length;

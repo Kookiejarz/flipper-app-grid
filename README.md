@@ -49,7 +49,7 @@ Use the **D-pad** to move. **Pinned** holds up to 10 favorites. **Recent** shows
 
 ### Layouts
 
-Hold **Back** to choose the layout and how the selected app is marked: Filled, Outline, Dots, Corners or Lift. ← and → change a setting, OK or Back closes the page. App Grid remembers both. Click any preview above or a layout name below to try it in your browser, where four more layouts are on the way.
+Hold **Back** to choose the layout and how the selected app is marked: Filled, Outline, Dots, Corners or Lift. ← and → change a setting, OK or Back closes the page. App Grid remembers both. Click any preview above or a layout name below to try it in your browser. The site also shows four more layouts, Dock, Ring, Tiles and Pages, which are still being tested.
 
 | Layout | What you see | Jump between sections |
 | --- | --- | --- |

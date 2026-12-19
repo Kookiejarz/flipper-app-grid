@@ -49,7 +49,7 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供六种
 
 ### 布局
 
-长按 **Back** 打开设置，选择布局和选中应用的标记样式：Filled、Outline、Dots、Corners 或 Lift。← 和 → 修改当前项，OK 或 Back 关闭设置。App Grid 会记住你的选择。点击上方的预览图或下表中的布局名称，即可在线体验，网页上还能提前看到另外四种布局。
+长按 **Back** 打开设置，选择布局和选中应用的标记样式：Filled、Outline、Dots、Corners 或 Lift。← 和 → 修改当前项，OK 或 Back 关闭设置。App Grid 会记住你的选择。点击上方的预览图或下表中的布局名称，即可在线体验。网页上另外四种布局 Dock、Ring、Tiles 和 Pages 还在测试中。
 
 | 布局 | 显示方式 | 切换分区 |
 | --- | --- | --- |
