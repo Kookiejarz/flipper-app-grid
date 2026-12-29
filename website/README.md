@@ -22,6 +22,7 @@ To make an offline HTML file that opens directly in a browser, run `python3 stan
 
 ## Interaction
 
+- The build embeds the 13 opening PNGs in the page. The viewer decodes them ahead of time and starts each flight with a decoded image. Extra browsing frames are decoded on demand.
 - The preview cycles through all 13 layouts, one every 2.8 seconds. Each layout demonstrates three short button presses. Adjust `interval` and `stepTimes` in `public/main.js` to change the timing. Press P to pause or resume.
 - Browsing apps suspends autoplay until a layout is selected. The viewer remembers a separate position in each layout. Re-select the active layout to reset its page. Dialogs and hidden tabs suspend playback. Reduced-motion settings start with autoplay off.
 - Swipe horizontally for layouts or vertically for more apps in every layout but Cover. The wheel, D-pad and keyboard arrows follow the same directions. Cover has one preview. Click the LCD or center button to zoom. Escape closes a dialog.

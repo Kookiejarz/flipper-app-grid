@@ -3,15 +3,18 @@
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
   const {captions,localize,names,icons,keys,sources,initial}=window.appGridText;
-  // Only create images for visited frames. Each vertical layout can span the full library.
+  // Pre-decode the small set of opening frames. Other pages stay lazy.
   const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]]);
   const pages=names.map(()=>0);
-  function picture(i,j=pages[i]){
+  function makeFrame(i,j){
     const img=new Image(512,256);
     img.alt=names[i]+' · App Grid'+(j?' · '+(j+1):'');
-    img.draggable=false;img.src=gallery[i][j];
+    img.draggable=false;img.decoding='sync';img.src=gallery[i][j];
     return img;
   }
+  const covers=sources.map((_,i)=>makeFrame(i,0));
+  const picture=(i,j=pages[i])=>j===0?covers[i]:makeFrame(i,j);
+  for(const img of covers)img.decode().catch(()=>{}); // Retry on demand if decoding was interrupted.
   const nextPage=(i,d)=>(pages[i]+d+gallery[i].length)%gallery[i].length;
   const unit=$('#device'), stage=$('#stage'), zoom=$('#screen');
   const display = window.flipperModel(unit);
@@ -166,12 +169,21 @@
     };
     requestAnimationFrame(tick);
   }
-  function paint(index, dir=0, amount=0, axis='X', previous=null) {
+  let paintRun=0;
+  async function paint(index, dir=0, amount=0, axis='X', previous=null) {
+    const run=++paintRun, incoming=visibleImage();
+    if(dir && axis==='X' && !amount && !reduced.matches){
+      // Keep the old image in place until the actual incoming node is drawable.
+      // A second key press or a swipe can supersede this one while it decodes.
+      try { await incoming.decode() }
+      catch { if(!incoming.naturalWidth)return }
+      if(run!==paintRun||gesture?.moved)return;
+    }
     const slide=p=>'translate'+axis+'('+p+'%)';
     lcd.classList.remove('flying');sparkRun++;
     for(const track of tracks){
       track.getAnimations({subtree:true}).forEach(a=>a.cancel());
-      const img=visibleImage().cloneNode();
+      const img=track.closest('.lcd')?incoming:incoming.cloneNode();
       track.replaceChildren(img);
       if(!dir||reduced.matches||(track.closest('dialog')&&!zoom.open))continue;
       if(axis==='X'&&!amount&&track.closest('.lcd')){

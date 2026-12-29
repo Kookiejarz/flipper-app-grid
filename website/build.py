@@ -22,7 +22,7 @@ FONT_BOOT = """<style>html.typesetting body{display:none}</style>
 
 
 def inline_page(source):
-    """Embed typography and initial language so the first paint is stable."""
+    """Embed the fonts, initial language and first LCD frame of each layout."""
     html = (source / 'index.html').read_text(encoding='utf-8')
     css = (source / 'style.css').read_text(encoding='utf-8')
     for font in sorted((source / 'assets').glob('*.woff2')):
@@ -33,6 +33,13 @@ def inline_page(source):
         raise ValueError('Check the local font paths in style.css')
     layouts = (source / 'layouts.js').read_text(encoding='utf-8')
     html = html.replace('<script src="layouts.js"></script>', f'<script>\n{layouts}\n</script>')
+    # Keep first-time layout changes off the network, including on a cold cache.
+    for frame in (source / 'assets').glob('ss[0-9]*.png'):
+        path = frame.relative_to(source).as_posix()
+        data = b64encode(frame.read_bytes()).decode('ascii')
+        html = html.replace(path, f'data:image/png;base64,{data}')
+    if 'assets/ss' in html:
+        raise ValueError('Missing LCD frame in public/assets')
     locale = (source / 'locale.js').read_text(encoding='utf-8')
     html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>\n{css}\n</style>\n{FONT_BOOT}')
     return html.replace('<script src="locale.js"></script>', f'<script>\n{locale}\nwindow.showAppGrid?.();\n</script>')
