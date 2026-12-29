@@ -64,6 +64,14 @@ static void next_layout(void) {
     check(grid_key(&grid, GridOk, GridShort) == GridNothing && !grid.settings, "OK closes the settings");
 }
 
+/* the layouts where down goes through the apps, and across through the folders */
+static bool down_by_app(uint8_t layout) {
+#if GRID_MORE_LAYOUTS
+    if(layout == GridLayoutColumns || layout == GridLayoutWheel || layout == GridLayoutStack) return true;
+#endif
+    return layout == GridLayoutList;
+}
+
 /* every key from every cell: nothing may crash or lose the highlight, and the
  * layout has to be able to reach every app */
 static void walk_everything(void) {
@@ -80,7 +88,7 @@ static void walk_everything(void) {
         }
         if(cell % 7 == 0) grid_draw(&grid, c);
     }
-    GridKey forward = grid.layout == GridLayoutList ? GridDown : GridRight;
+    GridKey forward = down_by_app(grid.layout) ? GridDown : GridRight;
     grid.at = 0;
     for(uint16_t cell = 0; cell < grid.cell_count; cell++) {
         check(grid.at == cell, "forward goes through every app");
@@ -126,7 +134,7 @@ int main(int argc, char** argv) {
     static const char* const names[GridLayoutCount] = {
         "icons", "compact", "list", "cover", "shelf", "flow",
 #if GRID_MORE_LAYOUTS
-        "dock", "ring", "tiles", "pages",
+        "dock", "ring", "tiles", "pages", "columns", "wheel", "stack",
 #endif
     };
     printf("%d layouts\n", (int)GridLayoutCount);
@@ -160,7 +168,7 @@ int main(int argc, char** argv) {
     static const char* const marks[GridMarkCount] = {"fill", "outline", "dots", "corners", "lift"};
     static const uint8_t styled[] = {GridLayoutIcons, GridLayoutSmall, GridLayoutList,
 #if GRID_MORE_LAYOUTS
-        GridLayoutRing, GridLayoutTiles, GridLayoutPages,
+        GridLayoutRing, GridLayoutTiles, GridLayoutPages, GridLayoutColumns, GridLayoutWheel, GridLayoutStack,
 #endif
     };
     for(int m = 0; m < GridMarkCount; m++) {
@@ -178,7 +186,7 @@ int main(int argc, char** argv) {
     /* a long name moves along where it does not fit, and starts again */
     static const uint8_t named[] = {GridLayoutIcons, GridLayoutList, GridLayoutCover, GridLayoutFlow,
 #if GRID_MORE_LAYOUTS
-        GridLayoutDock, GridLayoutTiles,
+        GridLayoutDock, GridLayoutTiles, GridLayoutColumns, GridLayoutWheel, GridLayoutStack,
 #endif
     };
     uint16_t long_one = find("LCD and Notifications"); /* as long as a name can be */

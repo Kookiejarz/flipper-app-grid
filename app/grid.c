@@ -27,6 +27,9 @@ static const struct {
     [GridLayoutRing] = {"Ring", 0, 0, false},
     [GridLayoutTiles] = {"Tiles", 3, 2, false},
     [GridLayoutPages] = {"Pages", 4, 2, false},
+    [GridLayoutColumns] = {"Columns", 0, 0, false},
+    [GridLayoutWheel] = {"Wheel", 0, 0, false},
+    [GridLayoutStack] = {"Stack", 0, 0, false},
 #endif
 };
 
@@ -292,6 +295,14 @@ GridResult grid_key(Grid* g, GridKey key, GridPress press) {
         else next_section(g, step);
         break;
 #if GRID_MORE_LAYOUTS
+    case GridLayoutColumns: /* up and down by app, through the folders; across by folder */
+    case GridLayoutWheel:
+    case GridLayoutStack:
+        if(!across) step_cell(g, step);
+        else if(press == GridLong) break;
+        else if(step < 0) back_section(g);
+        else next_section(g, step);
+        break;
     case GridLayoutDock:
     case GridLayoutRing:
 #endif
@@ -861,6 +872,166 @@ static void draw_pages(const Grid* g, Canvas* c) {
     }
     if(rows > 2) draw_scroll(c, 11, 48, top, 2, rows);
 }
+
+/* how many folders have apps, and where `section` is among them */
+static uint8_t folders_with_apps(const Grid* g, uint8_t section, uint8_t* here) {
+    uint8_t total = 0;
+    for(uint8_t i = 0; i < section_count(g); i++) {
+        if(!section_size(g, i)) continue;
+        if(i == section) *here = total;
+        total++;
+    }
+    return total;
+}
+
+/* Columns: the folders down the left, the folder's apps down the right */
+static void draw_columns(const Grid* g, Canvas* c) {
+    const int split = 48, line = 12, fit = 5, folders = 6;
+    uint8_t s = section_of(g, g->at), here = 0;
+    uint8_t total = folders_with_apps(g, s, &here);
+    int start = here - folders / 2;
+    if(start > total - folders) start = total - folders;
+    if(start < 0) start = 0;
+    char name[GRID_NAME];
+    canvas_set_font(c, FontSecondary);
+    for(uint8_t i = 0, k = 0; i < section_count(g); i++) {
+        if(!section_size(g, i)) continue;
+        int row = k++ - start, y = 1 + row * 10;
+        if(row < 0 || row >= folders) continue;
+        fit_name(c, section_name(g, i), name, sizeof(name), split - 10);
+        if(i == s) {
+            canvas_draw_rbox(c, 0, y, (size_t)(split - 2), 10, 2);
+            canvas_set_color(c, ColorWhite);
+            for(int t = 0; t < 3; t++) canvas_draw_box(c, split - 7 + t, y + 2 + t, 1, (size_t)(6 - 2 * t));
+        }
+        canvas_draw_str(c, 3, y + 8, name);
+        canvas_set_color(c, ColorBlack);
+    }
+    dots_down(c, split, 0, 64);
+
+    uint16_t from = g->first[s];
+    int n = section_size(g, s), at = g->at - from, top = at - fit / 2;
+    if(top > n - fit) top = n - fit;
+    if(top < 0) top = 0;
+    for(int r = 0; r < fit && top + r < n; r++) {
+        uint16_t cell = (uint16_t)(from + top + r);
+        const GridItem* it = &g->items[g->cells[cell]];
+        int y = 2 + r * line, x = split + 2;
+        bool on = cell == g->at, white = on && mark_under(g, c, x, y, 121 - x, 12, 2);
+        bool marked = it->pinned && s != SectionPinned;
+        draw_icon(c, it->icon, x + 2, y + 1, 1, white);
+        draw_name(g, c, it->name, on, x + 15, y + 9, (marked ? 114 : 119) - (x + 15), AlignLeft);
+        if(marked) canvas_draw_box(c, 116, y + 4, 3, 3);
+        if(on) mark_over(g, c, x, y, 121 - x, 12, 2);
+        canvas_set_color(c, ColorBlack);
+    }
+    if(n > fit) draw_scroll(c, 2, fit * line - 1, top, fit, n);
+}
+
+/* Wheel: the apps roll up and down a drum past the highlight in the middle. The nearest
+ * rows have their icons; the far ones are names alone. */
+static void draw_wheel(const Grid* g, Canvas* c) {
+    static const struct {
+        int8_t k, y;
+    } rows[] = {{-2, 0}, {-1, 10}, {1, 44}, {2, 55}};
+    const int band = 21, tall = 22, text = 28;
+    int n = g->cell_count;
+    char name[GRID_NAME];
+    canvas_set_font(c, FontSecondary);
+    for(size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
+        int k = rows[i].k, y = rows[i].y, kk = k < 0 ? -k : k;
+        if(n <= 2 * kk) continue; /* too few apps to go round this far without repeats */
+        uint16_t cell = (uint16_t)((g->at + k + n * 2) % n), nearer = (uint16_t)((cell - (k > 0 ? 1 : -1) + n) % n);
+        const GridItem* it = &g->items[g->cells[cell]];
+        fit_name(c, it->name, name, sizeof(name), 126 - text);
+        if(kk == 1) {
+            draw_icon(c, it->icon, 9, y, 1, false);
+            canvas_draw_str(c, text, y + 9, name);
+        } else {
+            canvas_draw_str(c, text, y + 7, name);
+        }
+        if(section_of(g, cell) != section_of(g, nearer)) {
+            int line = k < -1 ? 9 : k < 0 ? 20 : k < 2 ? 43 : 54;
+            dots_across(c, 0, 128, line);
+        }
+    }
+    uint8_t s = section_of(g, g->at);
+    const GridItem* it = &g->items[g->cells[g->at]];
+    bool white = mark_under(g, c, 0, band, 128, tall, 3), dots = g->mark == GridMarkDots;
+    if(dots) {
+        canvas_set_color(c, ColorWhite);
+        canvas_draw_box(c, text - 2, band + 2, 128 - text - 1, tall - 4);
+        canvas_set_color(c, ColorBlack);
+        draw_haloed(c, it->icon, 4, band + 1, 2);
+    } else {
+        draw_icon(c, it->icon, 4, band + 1 - lift(g, true, 2), 2, white);
+    }
+    bool marked = it->pinned && s != SectionPinned;
+    canvas_set_font(c, FontPrimary);
+    draw_name(g, c, it->name, true, text, band + 11, (marked ? 119 : 125) - text, AlignLeft);
+    if(marked) canvas_draw_box(c, 122, band + 3, 3, 3);
+    position(g, name, sizeof(name));
+    canvas_set_font(c, FontSecondary);
+    int w = canvas_string_width(c, name);
+    canvas_draw_str_aligned(c, 125, band + 20, AlignRight, AlignBottom, name);
+    char folder[GRID_NAME];
+    fit_name(c, section_name(g, s), folder, sizeof(folder), 125 - w - 4 - text);
+    canvas_draw_str(c, text, band + 20, folder);
+    mark_over(g, c, 0, band, 128, tall, 3);
+    canvas_set_color(c, ColorBlack);
+}
+
+/* Stack: the app's card in front, the next three in its folder peeking out above it, going
+ * round to the folder's first apps at its end. Lift only draws its bar: raised, the card
+ * would cover the name on the card behind. */
+static void draw_stack(const Grid* g, Canvas* c) {
+    const int peek = 9, front = 27, inset = 4;
+    uint8_t s = section_of(g, g->at);
+    int from = g->first[s], n = section_size(g, s);
+    char text[GRID_NAME];
+    canvas_set_font(c, FontSecondary);
+    for(int k = 3; k >= 1; k--) { /* the farthest first, so the nearer ones cover them */
+        int cell = from + (g->at - from + k) % n, y = front - k * peek, x = k * inset, w = 128 - 2 * x;
+        if(k >= n) continue;
+        canvas_set_color(c, ColorWhite);
+        canvas_draw_rbox(c, x, y, (size_t)w, (size_t)(64 - y), 3);
+        canvas_set_color(c, ColorBlack);
+        canvas_draw_rframe(c, x, y, (size_t)w, (size_t)(64 - y + 4), 3);
+        fit_name(c, g->items[g->cells[cell]].name, text, sizeof(text), w - 10);
+        canvas_draw_str(c, x + 5, y + 8, text);
+    }
+    const GridItem* it = &g->items[g->cells[g->at]];
+    int y = front, h = 64 - front;
+    canvas_set_color(c, ColorWhite);
+    canvas_draw_rbox(c, 0, y, 128, (size_t)h, 4);
+    canvas_set_color(c, ColorBlack);
+    bool white = mark_under(g, c, 0, y, 128, h, 4), dots = g->mark == GridMarkDots;
+    if(!white) {
+        canvas_draw_rframe(c, 0, y, 128, (size_t)h, 4);
+        canvas_set_color(c, ColorBlack);
+    }
+    if(dots) {
+        canvas_set_color(c, ColorWhite);
+        canvas_draw_box(c, 30, y + 4, 95, h - 8);
+        canvas_set_color(c, ColorBlack);
+        draw_haloed(c, it->icon, 6, y + 8, 2);
+    } else {
+        draw_icon(c, it->icon, 6, y + 8, 2, white);
+    }
+    bool marked = it->pinned && s != SectionPinned;
+    canvas_set_font(c, FontPrimary);
+    draw_name(g, c, it->name, true, 32, y + 17, (marked ? 117 : 124) - 32, AlignLeft);
+    if(marked) canvas_draw_box(c, 120, y + 5, 3, 3);
+    canvas_set_font(c, FontSecondary);
+    position(g, text, sizeof(text));
+    int w = canvas_string_width(c, text);
+    canvas_draw_str_aligned(c, 123, y + 29, AlignRight, AlignBottom, text);
+    char folder[GRID_NAME];
+    fit_name(c, section_name(g, s), folder, sizeof(folder), 123 - w - 4 - 32);
+    canvas_draw_str(c, 32, y + 29, folder);
+    mark_over(g, c, 0, y, 128, h, 4);
+    canvas_set_color(c, ColorBlack);
+}
 #endif
 
 /* the settings page: the layout and how the highlight looks */
@@ -918,6 +1089,15 @@ static void draw_page(const Grid* g, Canvas* c) {
         break;
     case GridLayoutPages:
         draw_pages(g, c);
+        break;
+    case GridLayoutColumns:
+        draw_columns(g, c);
+        break;
+    case GridLayoutWheel:
+        draw_wheel(g, c);
+        break;
+    case GridLayoutStack:
+        draw_stack(g, c);
         break;
 #endif
     case GridLayoutList:

@@ -50,6 +50,9 @@ typedef enum {
     GridLayoutRing, /* a folder's apps around a ring, the front one large */
     GridLayoutTiles, /* 3 x 2 icons, each with its name */
     GridLayoutPages, /* a page of 4 x 2 icons for each folder */
+    GridLayoutColumns, /* the folders down the left, the folder's apps down the right */
+    GridLayoutWheel, /* the apps on a drum, rolling up and down past the highlight */
+    GridLayoutStack, /* the app's card in front, the next ones peeking out behind it */
 #endif
     GridLayoutCount,
 } GridLayout;
