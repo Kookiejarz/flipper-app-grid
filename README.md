@@ -4,7 +4,7 @@
 
 **Your apps, beautifully arranged.**
 
-App Grid is a launcher with multiple layouts for the Flipper Zero’s monochrome screen.
+Choose from **13 layouts** to browse and launch apps on your Flipper Zero.
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=en#icons"><img src="docs/icons.png" width="128" alt="Icons · Clock selected in the 5 × 2 grid" title="Icons"></a>
@@ -26,7 +26,7 @@ App Grid is a launcher with multiple layouts for the Flipper Zero’s monochrome
 
 ## Install
 
-Download the build for your firmware:
+[Open App Grid in the Flipper Apps Catalog](https://lab.flipper.net/apps/app_grid) or download the build for your firmware.
 
 | Firmware | Latest build |
 | --- | --- |
@@ -62,7 +62,7 @@ Use the **D-pad** to move. **Pinned** holds up to 10 favorites. **Recent** shows
 
 ### Layouts
 
-Hold **Back** to choose the layout and how the selected app is marked: Filled, Outline, Dots, Corners or Lift. ← and → change a setting, OK or Back closes the page. App Grid remembers both. Click any preview above or a layout name below to try it in your browser. The site also shows four more layouts, Dock, Ring, Tiles and Pages, which are still being tested.
+Hold **Back** to choose the layout and how the selected app is marked: Filled, Outline, Dots, Corners or Lift. ← and → change a setting, OK or Back closes the page. App Grid remembers both. Click any preview above or a layout name below to try it in your browser.
 
 | Layout | What you see | Jump between sections |
 | --- | --- | --- |
@@ -72,6 +72,13 @@ Hold **Back** to choose the layout and how the selected app is marked: Filled, O
 | [Cover](https://grid.liuu.org/?lang=en#cover) | One large icon in the center. Press ← or → to browse. | Press ↑ or ↓ |
 | [Shelf](https://grid.liuu.org/?lang=en#shelf) | One row per section. The selected row expands. | Press ↑ or ↓ |
 | [Flow](https://grid.liuu.org/?lang=en#flow) | The selected app faces you over its reflection. Its neighbors turn away. | Press ↑ or ↓ |
+| [Dock](https://grid.liuu.org/?lang=en#dock) | A row of icons grows around the selected app. | Press ↑ or ↓ |
+| [Ring](https://grid.liuu.org/?lang=en#ring) | Icons form a ring with the selected app in front. | Press ↑ or ↓ |
+| [Tiles](https://grid.liuu.org/?lang=en#tiles) | 3 × 2 tiles with a name under each icon. | Hold ↑ or ↓ |
+| [Pages](https://grid.liuu.org/?lang=en#pages) | A 4 × 2 grid for one folder at a time. | Hold ↑ or ↓ |
+| [Columns](https://grid.liuu.org/?lang=en#columns) | Folders on the left, apps on the right. | Press ← or → |
+| [Wheel](https://grid.liuu.org/?lang=en#wheel) | Scroll through names with the selected app in the center. | Press ← or → |
+| [Stack](https://grid.liuu.org/?lang=en#stack) | The next three apps peek out behind the front card. | Press ← or → |
 
 <details>
 <summary>Why is an app missing?</summary>
@@ -139,6 +146,6 @@ The output is `app/dist/app_grid.fap`. To install and run it over USB, connect y
 
 If your SDK is in `~/.ufbt`, you can also run `./build_fap.sh` from the repository root.
 
-To test navigation and render the [preview sheet](docs/preview.png) with the [device UI code](app/grid.c), run `bash sim/build.sh` from the repository root. The script needs the canvas simulator at `../radio_fishing/sim` and the firmware’s u8g2 library. Set `U8G2` to the library directory.
+To test navigation and render the [preview sheet](docs/preview.png) with the [device renderer](app/render.c), run `bash sim/build.sh` from the repository root. The script needs the canvas simulator at `../radio_fishing/sim` and the firmware’s u8g2 library. Set `U8G2` to the library directory.
 
 </details>

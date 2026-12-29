@@ -2,16 +2,16 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
-  const {captions,localize,names,icons,released,sources,initial}=window.appGridText;
-  // Page zero uses the device capture. Subsequent pages come from grid_draw().
-  const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]].map((url,j)=>{
+  const {captions,localize,names,icons,keys,sources,initial}=window.appGridText;
+  // Only create images for visited frames. Each vertical layout can span the full library.
+  const gallery=sources.map((src,i)=>[src,...window.appGridPages[i]]);
+  const pages=names.map(()=>0);
+  function picture(i,j=pages[i]){
     const img=new Image(512,256);
     img.alt=names[i]+' · App Grid'+(j?' · '+(j+1):'');
-    img.draggable=false;img.src=url;
+    img.draggable=false;img.src=gallery[i][j];
     return img;
-  }));
-  const pages=names.map(()=>0);
-  const picture=i=>gallery[i][pages[i]];
+  }
   const nextPage=(i,d)=>(pages[i]+d+gallery[i].length)%gallery[i].length;
   const unit=$('#device'), stage=$('#stage'), zoom=$('#screen');
   const display = window.flipperModel(unit);
@@ -70,8 +70,6 @@
     img.alt=names[i]+' · App Grid';img.draggable=false;img.src=src;
     return img;
   }));
-  // The parts each layout's autoplay presses, as extra/render-pages.c pressed them.
-  const keys=['ddr','ddr','ddd','rdr','rdd','rrr','rrr','rrr','rdr','rdd'];
   const interval=2800;
   const stepTimes=[740,1380,2020];
   let steps=[],frame=null;
@@ -203,7 +201,6 @@
       title.querySelector('span').textContent=names[current];
       title.querySelector('use').setAttribute('href',icons[current]);
     }
-    label.querySelector('.testing').hidden=current<released;
     const two=n=>String(n).padStart(2,'0');
     $('#counter').textContent=two(current+1)+' / '+two(names.length);
     const count=gallery[current].length;
@@ -342,7 +339,7 @@
   function follow(amount,axis){
     const sign=amount>0?-1:1,vertical=axis==='Y';
     if(vertical&&gallery[current].length===1)return;
-    const next=vertical?gallery[current][nextPage(current,sign)]:picture(idx(current+sign));
+    const next=vertical?picture(current,nextPage(current,sign)):picture(idx(current+sign));
     for(const tr of tracks){
       if(!tr.offsetWidth)continue;
       if(tr.dataset.slide!==String(sign)){

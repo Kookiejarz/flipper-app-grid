@@ -5,13 +5,8 @@
 #include <string.h>
 #include <png.h>
 
-#include "grid.c"
+#include "grid_internal.h"
 #include "canvas_sim.h"
-#if !GRID_MORE_LAYOUTS
-#error "The site shows layouts 2.0 does not ship: build with -DGRID_MORE_LAYOUTS=1"
-#endif
-/* the layouts on the site, Icons to Pages */
-#define SITE_LAYOUTS (GridLayoutPages + 1)
 #include "preview_items.h"
 
 static Grid g;
@@ -45,13 +40,14 @@ static unsigned example(unsigned index){
     return id;
 }
 /* The three short presses each layout's autoplay shows: r for right, d for down. */
-static const char demo_keys[SITE_LAYOUTS][4]={
-    [GridLayoutIcons]="ddr",[GridLayoutSmall]="ddr",[GridLayoutList]="ddd",[GridLayoutCover]="rdr",
+static const char demo_keys[GridLayoutCount][4]={
+    [GridLayoutIcons]="ddr",[GridLayoutCompact]="ddr",[GridLayoutList]="ddd",[GridLayoutCover]="rdr",
     [GridLayoutShelf]="rdd",[GridLayoutFlow]="rrr",[GridLayoutDock]="rrr",[GridLayoutRing]="rrr",
-    [GridLayoutTiles]="rdr",[GridLayoutPages]="rdd"};
+    [GridLayoutTiles]="rdr",[GridLayoutPages]="rdd",
+    [GridLayoutColumns]="ddd",[GridLayoutWheel]="ddd",[GridLayoutStack]="ddd"};
 /* Layouts that go across a folder's apps, a step at a time */
 static bool strip(unsigned mode){
-    return mode==GridLayoutCover||mode==GridLayoutShelf||mode==GridLayoutFlow||mode==GridLayoutDock||mode==GridLayoutRing;
+    return grid_layouts[mode].navigation==NavHorizontal;
 }
 static void group(const char* label){
     folder=g.group_count++;
@@ -144,21 +140,26 @@ int main(void){
     group("iButton");
     example(48);example(49);example(50);
     grid_touch(&g,ir);grid_touch(&g,weather);grid_touch(&g,signal);grid_touch(&g,snake);grid_touch(&g,clock);
-    for(int mode=0;mode<SITE_LAYOUTS;mode++){
+    FILE* manifest=fopen("pages/layouts.tsv","w");
+    assert(manifest);
+    for(int mode=0;mode<GridLayoutCount;mode++){
+        const GridLayoutSpec* spec=&grid_layouts[mode];
+        assert(strlen(demo_keys[mode])==3 && strspn(demo_keys[mode],"rd")==3);
+        fprintf(manifest,"%s\t%s\n",spec->name,demo_keys[mode]);
+        bool vertical=spec->navigation==NavVertical && !spec->cols;
         g.layout=mode;
         g.cell_count=0;
         grid_layout(&g);
-        /* Real short presses and scrolling with the demo collection. The first
-           capture for each layout is supplied by the device. */
-        g.at=mode==GridLayoutList?1:g.first[tools]+(strip(mode)?3:0);
+        /* Begin at the same place as the capture, or near Clock in Tools. */
+        g.at=mode==GridLayoutList?1:g.first[tools]+((strip(mode)||vertical)?3:0);
         g.top=mode==GridLayoutIcons||mode==GridLayoutTiles||mode==GridLayoutPages?row_of(&g,g.at):
-            mode==GridLayoutSmall?row_of(&g,g.at)-2:0;
+            mode==GridLayoutCompact?row_of(&g,g.at)-2:0;
         grid_layout(&g);
         GridItem saved[100];
         memcpy(saved,g.items,g.count*sizeof(GridItem));
         uint16_t savedCells[GRID_MAX+GRID_PINS+GRID_RECENTS];
         memcpy(savedCells,g.cells,g.cell_count*sizeof(uint16_t));
-        if(mode==GridLayoutSmall){
+        if(mode==GridLayoutCompact){
             /* Align the starting column and all 36 cells with the capture.
                Five slots make the demo strip wrap on the same column. */
             folder=tools-SectionFolders-1;
@@ -182,7 +183,7 @@ int main(void){
             for(int i=0;i<11;i++)read_cell(&g.items[g.cells[g.first[tools]+i]],1+13*((25+i)%9),15+12*((25+i)/9),i==0);
         }
         unsigned start_top=g.top, start_cell=g.at;
-        /* The five layouts after Shelf have no device capture: draw their first screen too. */
+        /* Preserve the five original qFlipper captures. */
         if(mode>GridLayoutShelf)frame(200,g.top,g.at);
         for(unsigned i=1;i<=3;i++){
             GridKey key=demo_keys[mode][i-1]=='r'?GridRight:GridDown;
@@ -190,14 +191,24 @@ int main(void){
             frame(100+i,g.top,g.at);
         }
         assert(g.at!=start_cell);
-        if(mode==GridLayoutIcons||mode==GridLayoutSmall||mode==GridLayoutList)assert(g.top!=start_top);
-        if(mode==GridLayoutSmall)g.count-=5;
+        if(mode==GridLayoutIcons||mode==GridLayoutCompact||mode==GridLayoutList)assert(g.top!=start_top);
+        if(mode==GridLayoutCompact)g.count-=5;
         memcpy(g.items,saved,g.count*sizeof(GridItem));
         g.cell_count=0;grid_layout(&g);
         assert(!memcmp(g.cells,savedCells,g.cell_count*sizeof(uint16_t)));
         unsigned n=0;
         if(mode==GridLayoutCover)continue;
-        if(strip(mode)||mode==GridLayoutPages){
+        if(vertical){
+            /* These layouts move one app per down press, including at folder boundaries. */
+            g.at=start_cell;
+            g.top=start_top;
+            for(unsigned i=1;i<g.cell_count;i++){
+                assert(grid_key(&g,GridDown,GridShort)==GridNothing);
+                assert(g.at!=start_cell);
+                frame(++n,g.top,g.at);
+            }
+            assert(grid_key(&g,GridDown,GridShort)==GridNothing && g.at==start_cell);
+        }else if(strip(mode)||mode==GridLayoutPages){
             /* One screen per folder after Tools. Shelf and Pages start each at its first app; the
                others put it two in, so that it has neighbours on both sides. */
             /* The real screen opens on Tools, with Sub-GHz above and USB below. */
@@ -212,13 +223,14 @@ int main(void){
             unsigned first=row_of(&g,g.first[tools]);
             for(unsigned r=first+2;r<row_count(&g);r+=2)frame(++n,r,row_at(&g,r).first);
             for(unsigned r=0;r<first;r+=2)frame(++n,r,row_at(&g,r).first);
-        }else if(mode==GridLayoutSmall){
+        }else if(mode==GridLayoutCompact){
             frame(++n,0,0);
             for(unsigned r=1;r+4<row_count(&g);r++)frame(++n,r,row_at(&g,r).first);
         }else{
             for(unsigned r=4;r<row_count(&g);r+=4)frame(++n,r,row_at(&g,r).first);
         }
     }
+    assert(fclose(manifest)==0);
     printf("%u sample apps, %u cells, %u sections\n",g.count,g.cell_count,section_count(&g));
     grid_make_room(&g,0);
 }

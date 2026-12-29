@@ -4,9 +4,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../app/grid.h"
+#include "../app/grid_internal.h"
 #include "canvas_sim.h"
 #include "preview_items.h"
+
+/* The on-device State stores a number, including in installations from 2.0. */
+_Static_assert(
+    GridLayoutIcons == 0 && GridLayoutCompact == 1 && GridLayoutList == 2 &&
+        GridLayoutCover == 3 && GridLayoutShelf == 4 && GridLayoutFlow == 5 &&
+        GridLayoutDock == 6 && GridLayoutRing == 7 && GridLayoutTiles == 8 &&
+        GridLayoutPages == 9 && GridLayoutColumns == 10 && GridLayoutWheel == 11 &&
+        GridLayoutStack == 12,
+    "Append new layouts without renumbering saved preferences");
 
 static Grid grid;
 static const char* out_dir;
@@ -64,14 +73,6 @@ static void next_layout(void) {
     check(grid_key(&grid, GridOk, GridShort) == GridNothing && !grid.settings, "OK closes the settings");
 }
 
-/* the layouts where down goes through the apps, and across through the folders */
-static bool down_by_app(uint8_t layout) {
-#if GRID_MORE_LAYOUTS
-    if(layout == GridLayoutColumns || layout == GridLayoutWheel || layout == GridLayoutStack) return true;
-#endif
-    return layout == GridLayoutList;
-}
-
 /* every key from every cell: nothing may crash or lose the highlight, and the
  * layout has to be able to reach every app */
 static void walk_everything(void) {
@@ -88,7 +89,7 @@ static void walk_everything(void) {
         }
         if(cell % 7 == 0) grid_draw(&grid, c);
     }
-    GridKey forward = down_by_app(grid.layout) ? GridDown : GridRight;
+    GridKey forward = grid_layouts[grid.layout].navigation == NavVertical ? GridDown : GridRight;
     grid.at = 0;
     for(uint16_t cell = 0; cell < grid.cell_count; cell++) {
         check(grid.at == cell, "forward goes through every app");
@@ -132,15 +133,20 @@ int main(int argc, char** argv) {
     grid_layout(&grid);
 
     static const char* const names[GridLayoutCount] = {
-        "icons", "compact", "list", "cover", "shelf", "flow",
-#if GRID_MORE_LAYOUTS
-        "dock", "ring", "tiles", "pages", "columns", "wheel", "stack",
-#endif
+#define GRID_LAYOUT(label, slug, nav, cols, rows, joined) [GridLayout##label] = #slug,
+#include "../app/layouts.def"
+#undef GRID_LAYOUT
     };
     printf("%d layouts\n", (int)GridLayoutCount);
     for(int layout = 0; layout < GridLayoutCount; layout++) {
         char name[32];
         check(grid.layout == layout, "layouts come in order");
+        const GridLayoutSpec* spec = &grid_layouts[layout];
+        check(names[layout] && spec->draw && spec->name, "complete layout registration");
+        check((spec->cols > 0) == (spec->rows > 0), "both row dimensions are defined");
+        check(spec->navigation != NavGrid || spec->cols, "a grid needs columns");
+        check(!spec->joined || spec->cols, "only a grid can join folders");
+        check(spec->navigation != NavVertical || spec->cols <= 1, "vertical navigation advances one app");
         snprintf(name, sizeof(name), "%d%c_%s_switched", layout + 1, 'a', names[layout]);
         snap(name);
         jump_to(0);
@@ -152,6 +158,11 @@ int main(int argc, char** argv) {
         jump_to((uint16_t)(find("Sub-GHz Remote") ? find("Sub-GHz Remote") : find("Weather")));
         snprintf(name, sizeof(name), "%d%c_%s_long_folder", layout + 1, 'd', names[layout]);
         snap(name);
+        /* Starting in Pinned, a section jump should land on the first recent app. */
+        jump_to(0);
+        GridKey jump = spec->navigation == NavVertical ? GridRight : GridDown;
+        press(jump, spec->navigation == NavGrid ? GridLong : GridShort, 1);
+        check(grid.at == grid.first[SectionRecent], "section jump follows the layout controls");
         walk_everything();
 
         /* changing the layout keeps the highlight on the same app in the same section */
@@ -164,20 +175,15 @@ int main(int argc, char** argv) {
     }
     check(grid.layout == 0, "layouts go round");
 
-    /* every highlight style where it shows */
+    /* Run every theme under every highlight, even those that use a fixed focus. */
     static const char* const marks[GridMarkCount] = {"fill", "outline", "dots", "corners", "lift"};
-    static const uint8_t styled[] = {GridLayoutIcons, GridLayoutSmall, GridLayoutList,
-#if GRID_MORE_LAYOUTS
-        GridLayoutRing, GridLayoutTiles, GridLayoutPages, GridLayoutColumns, GridLayoutWheel, GridLayoutStack,
-#endif
-    };
     for(int m = 0; m < GridMarkCount; m++) {
-        for(size_t k = 0; k < sizeof(styled); k++) {
+        for(uint8_t k = 0; k < GridLayoutCount; k++) {
             char name[48];
             grid.mark = (uint8_t)m;
-            grid.layout = styled[k];
+            grid.layout = k;
             jump_to(find("NFC Eink"));
-            snprintf(name, sizeof(name), "m%d_%s_%s", m, marks[m], names[styled[k]]);
+            snprintf(name, sizeof(name), "m%d_%s_%s", m, marks[m], names[k]);
             snap(name);
         }
     }
@@ -185,9 +191,7 @@ int main(int argc, char** argv) {
 
     /* a long name moves along where it does not fit, and starts again */
     static const uint8_t named[] = {GridLayoutIcons, GridLayoutList, GridLayoutCover, GridLayoutFlow,
-#if GRID_MORE_LAYOUTS
         GridLayoutDock, GridLayoutTiles, GridLayoutColumns, GridLayoutWheel, GridLayoutStack,
-#endif
     };
     uint16_t long_one = find("LCD and Notifications"); /* as long as a name can be */
     char kept[GRID_NAME];
@@ -205,10 +209,8 @@ int main(int argc, char** argv) {
             bool moves = grid_draw(&grid, c);
             if(!i) printf("%s: a 23-letter name %s\n", names[named[k]], moves ? "moves" : "fits");
             /* Cover, Flow and Dock have the whole width, enough for any name */
-            bool whole = named[k] == GridLayoutCover || named[k] == GridLayoutFlow;
-#if GRID_MORE_LAYOUTS
-            whole = whole || named[k] == GridLayoutDock;
-#endif
+            bool whole = named[k] == GridLayoutCover || named[k] == GridLayoutFlow ||
+                         named[k] == GridLayoutDock;
             check(moves == !whole, "a long name moves where it is cut");
             snap(name);
         }

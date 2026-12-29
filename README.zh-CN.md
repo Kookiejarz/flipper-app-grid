@@ -4,7 +4,7 @@
 
 **你的Flipper，焕然一新。**
 
-App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种风格各异的布局。
+App Grid 为 Flipper Zero 提供 **13 种布局**，让你按自己的习惯查找和启动应用。
 
 <p align="center">
   <a href="https://grid.liuu.org/?lang=zh#icons"><img src="docs/icons.png" width="128" alt="Icons · 5 × 2 大图标网格，当前选中 Clock" title="Icons"></a>
@@ -26,7 +26,7 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种
 
 ## 安装
 
-按设备固件下载对应的版本：
+从 [Flipper 官方应用目录](https://lab.flipper.net/apps/app_grid) 安装，也可以按固件下载对应的版本。
 
 | 固件 | 最新版 |
 | --- | --- |
@@ -62,7 +62,7 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种
 
 ### 布局
 
-长按 **Back** 打开设置，选择布局和选中应用的标记样式：Filled、Outline、Dots、Corners 或 Lift。← 和 → 修改当前项，OK 或 Back 关闭设置。App Grid 会记住你的选择。点击上方的预览图或下表中的布局名称，即可在线体验。网页上另外四种布局 Dock、Ring、Tiles 和 Pages 还在测试中。
+长按 **Back** 打开设置，选择布局和选中应用的标记样式：Filled、Outline、Dots、Corners 或 Lift。← 和 → 修改当前项，OK 或 Back 关闭设置。App Grid 会记住你的选择。点击上方的预览图或下表中的布局名称，即可在线体验。
 
 | 布局 | 显示方式 | 切换分区 |
 | --- | --- | --- |
@@ -72,6 +72,13 @@ App Grid 是为 Flipper Zero 单色屏幕设计的应用启动器，提供多种
 | [Cover](https://grid.liuu.org/?lang=zh#cover) | 选中的图标居中放大，按 ← 或 → 翻看。 | 短按 ↑ 或 ↓ |
 | [Shelf](https://grid.liuu.org/?lang=zh#shelf) | 每个分区占一行，当前行放大显示。 | 短按 ↑ 或 ↓ |
 | [Flow](https://grid.liuu.org/?lang=zh#flow) | 选中的应用正对着你，下方有倒影，两侧向后翻转。 | 短按 ↑ 或 ↓ |
+| [Dock](https://grid.liuu.org/?lang=zh#dock) | 单行图标，越靠近光标越大。 | 短按 ↑ 或 ↓ |
+| [Ring](https://grid.liuu.org/?lang=zh#ring) | 图标围成一圈，选中的应用转到前方。 | 短按 ↑ 或 ↓ |
+| [Tiles](https://grid.liuu.org/?lang=zh#tiles) | 3 × 2 个图标，每个图标下方都有名称。 | 长按 ↑ 或 ↓ |
+| [Pages](https://grid.liuu.org/?lang=zh#pages) | 每次只看一个文件夹，每页 4 × 2 个图标。 | 长按 ↑ 或 ↓ |
+| [Columns](https://grid.liuu.org/?lang=zh#columns) | 左栏是文件夹，右栏是应用。 | 短按 ← 或 → |
+| [Wheel](https://grid.liuu.org/?lang=zh#wheel) | 上下滚动，选中的应用在中央放大。 | 短按 ← 或 → |
+| [Stack](https://grid.liuu.org/?lang=zh#stack) | 当前应用在最前，后面露出同一文件夹的三张卡片。 | 短按 ← 或 → |
 
 <details>
 <summary>为什么找不到刚装的应用？</summary>
@@ -139,6 +146,6 @@ ufbt
 
 如果 SDK 已安装到 `~/.ufbt`，也可以在仓库根目录运行 `./build_fap.sh`。
 
-在仓库根目录运行 `bash sim/build.sh`，可以测试导航，并用[设备端界面代码](app/grid.c)生成[布局预览图](docs/preview.png)。脚本依赖 `../radio_fishing/sim` 下的画布模拟器和固件自带的 u8g2 库。请将 `U8G2` 设为该库所在的目录。
+在仓库根目录运行 `bash sim/build.sh`，可以测试导航，并用[设备端渲染代码](app/render.c)生成[布局预览图](docs/preview.png)。脚本依赖 `../radio_fishing/sim` 下的画布模拟器和固件自带的 u8g2 库。请将 `U8G2` 设为该库所在的目录。
 
 </details>

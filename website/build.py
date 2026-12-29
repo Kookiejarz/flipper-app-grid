@@ -31,6 +31,8 @@ def inline_page(source):
         css = css.replace(f'url({path})', f'url(data:font/woff2;base64,{data})')
     if '.woff2' in css or 'font/woff2;base64,' not in css:
         raise ValueError('Check the local font paths in style.css')
+    layouts = (source / 'layouts.js').read_text(encoding='utf-8')
+    html = html.replace('<script src="layouts.js"></script>', f'<script>\n{layouts}\n</script>')
     locale = (source / 'locale.js').read_text(encoding='utf-8')
     html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>\n{css}\n</style>\n{FONT_BOOT}')
     return html.replace('<script src="locale.js"></script>', f'<script>\n{locale}\nwindow.showAppGrid?.();\n</script>')
@@ -42,7 +44,7 @@ def build(source, dest):
     for file in source.rglob('*'):
         if not file.is_file() or file.suffix == '.woff2' or file.name.startswith('.'):
             continue
-        if file.parent == source and file.name in {'index.html', 'style.css', 'locale.js'}:
+        if file.parent == source and file.name in {'index.html', 'style.css', 'locale.js', 'layouts.js'}:
             continue
         target = dest / file.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
